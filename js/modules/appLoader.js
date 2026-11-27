@@ -332,7 +332,7 @@ const AppLoader = (() => {
     // ---- file associations ----
 
     function wireAssociations(id, app, man) {
-        if (man && man.associations.length > 0 && app && typeof app.open === 'function') {
+        if (man && Array.isArray(man.associations) && man.associations.length > 0 && app && typeof app.open === 'function') {
             FileAssociations.register(id, man.associations, app.open);
         }
     }
@@ -342,7 +342,7 @@ const AppLoader = (() => {
         ensureMaps();
         for (const entry of catalog.values()) {
             const m = entry.manifest;
-            if (!m || !m.associations || m.associations.length === 0) continue;
+            if (!m || !Array.isArray(m.associations) || m.associations.length === 0) continue;
             // Only apps that are on disk get a handler: an app that is not
             // installed must not silently run from the shipped bundle.
             if (!entry.folderPath) continue;

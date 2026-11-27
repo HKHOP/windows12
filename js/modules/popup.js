@@ -177,7 +177,7 @@ const Popup = (() => {
         const p = createPopup('textbox', title, `
             <div class="popup-message">${message}</div>
             <div class="popup-input-wrap">
-                <input type="text" class="popup-input" id="${id}" value="${opts.value || ''}" placeholder="${opts.placeholder || ''}">
+                <input type="text" class="popup-input" id="${id}" value="${escAttr(opts.value || '')}" placeholder="${escAttr(opts.placeholder || '')}">
             </div>
         `);
 
@@ -237,14 +237,14 @@ const Popup = (() => {
                 }).join('');
                 return `
                     <div class="popup-field">
-                        <label class="popup-field-label" for="${id}">${f.label}</label>
+                        <label class="popup-field-label" for="${id}">${escAttr(f.label)}</label>
                         <select class="popup-input" id="${id}">${opts}</select>
                     </div>`;
             }
             return `
             <div class="popup-field">
-                <label class="popup-field-label" for="${id}">${f.label}</label>
-                <input type="${f.type || 'text'}" class="popup-input" id="${id}" value="${f.value || ''}" placeholder="${f.placeholder || ''}">
+                <label class="popup-field-label" for="${id}">${escAttr(f.label)}</label>
+                <input type="${escAttr(f.type || 'text')}" class="popup-input" id="${id}" value="${escAttr(f.value || '')}" placeholder="${escAttr(f.placeholder || '')}">
             </div>`;
         }).join('');
 

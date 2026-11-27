@@ -64,8 +64,16 @@ const Sessions = (() => {
         if (!id || signedIn.has(id)) return false;
         // If nothing is in the foreground yet, this profile already is: the
         // shell built during onBoot tags its windows with the right owner.
+        const previous = active;
         if (active === null) active = id;
-        if (hooks.onBoot) await hooks.onBoot(id);
+        try {
+            if (hooks.onBoot) await hooks.onBoot(id);
+        } catch (err) {
+            // The profile never finished booting: put the foreground back so
+            // the shell is not left pointing at a session that does not exist.
+            if (active === id) active = previous;
+            throw err;
+        }
         signedIn.add(id);
         emit();
         return true;

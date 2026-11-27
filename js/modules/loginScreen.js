@@ -20,6 +20,9 @@ import SystemConfig from './systemConfig.js';
 
 const LoginScreen = (() => {
     let signInHandler = null;
+    // The picker was opened from a secure desktop (the lock screen), so it
+    // must stay up until somebody signs in: no Cancel back to the desktop.
+    let requiresSignIn = false;
 
     function esc(s) {
         return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -74,7 +77,7 @@ const LoginScreen = (() => {
     }
 
     function showPicker(opts = {}) {
-        const canCancel = !!opts.canCancel;
+        const canCancel = !!opts.canCancel && !requiresSignIn;
         const screen = ensureScreen();
         screen.classList.remove('hidden', 'fade-out');
         screen.style.opacity = '1';
@@ -182,6 +185,7 @@ const LoginScreen = (() => {
 
     // Reveal the shell (and fade the login screen away if it is up).
     function hide() {
+        requiresSignIn = false;
         const screen = document.getElementById('login-screen');
         if (screen) {
             screen.classList.add('fade-out');
@@ -207,6 +211,7 @@ const LoginScreen = (() => {
 
     // Full boot sequence: boot screen fade → login screen → profile load.
     function bootSequence(opts = {}) {
+        requiresSignIn = false;
         signInHandler = opts.onSignIn || null;
         setTimeout(() => {
             const bootScreen = document.getElementById('boot-screen');
@@ -223,6 +228,7 @@ const LoginScreen = (() => {
     // Re-open the picker (Switch user / Sign out). canCancel shows a button
     // that returns to the still-running foreground session.
     function show(opts = {}) {
+        requiresSignIn = !!opts.locked;
         showPicker({ canCancel: !!opts.canCancel });
     }
 

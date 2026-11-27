@@ -1,6 +1,10 @@
 import WindowState from './windowState.js';
 import IframeHibernation from './iframeHibernation.js';
 
+function escHtml(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 const WindowManager = (() => {
     let windows = new Map();
     let zCounter = 100;
@@ -434,7 +438,7 @@ const WindowManager = (() => {
             <div class="window-header">
                 <div class="window-title-area">
                     <div class="window-icon">${icon}</div>
-                    <span class="window-title">${title}</span>
+                    <span class="window-title">${escHtml(title)}</span>
                 </div>
                 <div class="window-controls">
                     <button class="minimize-btn" title="Minimize">

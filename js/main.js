@@ -138,11 +138,20 @@ export async function boot() {
 // that builds DOM or global wiring (windows, taskbar, start menu, ...) plus
 // the package/app catalog. Later profiles reuse this shell and only run the
 // per-user activate() hooks.
-let shellReady = false;
-async function bootShell() {
-    if (shellReady) return;
-    shellReady = true;
+let shellPromise = null;
+function bootShell() {
+    if (!shellPromise) {
+        shellPromise = bootShellOnce().catch((err) => {
+            // A failed first boot must not leave the shell marked as built:
+            // the next sign-in retries it instead of half-initializing.
+            shellPromise = null;
+            throw err;
+        });
+    }
+    return shellPromise;
+}
 
+async function bootShellOnce() {
     Scaling.apply();
     WindowManager.setScale(Scaling.getScale());
     Scaling.setOnScaleChange((newScale) => {
@@ -234,7 +243,7 @@ async function bootShell() {
 // its data and re-apply visibility / wallpaper / taskbar. Runs for the first
 // sign-in too (after bootShell built the shell).
 async function activateSession(userId) {
-    if (!shellReady) await bootShell();
+    await bootShell();
     WindowState.activate(userId);
     SystemConfig.activate();
     Packages.activate();
@@ -328,65 +337,96 @@ function setupSystemShortcuts() {
     }, { system: true, description: 'Close focused window' });
 }
 
+function screenshotName() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `Screenshot ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} `
+        + `${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())}.png`;
+}
+
+// Grab one real frame from the screen the user picks in the browser's own
+// capture prompt. Nothing is recorded or uploaded; the stream is stopped at once.
+async function captureScreenFrame() {
+    const media = navigator.mediaDevices;
+    if (!media || typeof media.getDisplayMedia !== 'function') throw new Error('unsupported');
+    const stream = await media.getDisplayMedia({ video: true, audio: false });
+    const video = document.createElement('video');
+    try {
+        video.muted = true;
+        video.playsInline = true;
+        video.srcObject = stream;
+        await new Promise((resolve, reject) => {
+            if (video.readyState >= 2) { resolve(); return; }
+            video.onloadedmetadata = resolve;
+            video.oncanplay = resolve;
+            video.onerror = () => reject(new Error('capture failed'));
+        });
+        await video.play();
+        // Wait for the first presented frame; requestVideoFrameCallback is the
+        // reliable way, with a short timer for browsers that lack it.
+        await new Promise((resolve) => {
+            let done = false;
+            const finish = () => { if (!done) { done = true; resolve(); } };
+            if (typeof video.requestVideoFrameCallback === 'function') video.requestVideoFrameCallback(finish);
+            setTimeout(finish, 400);
+        });
+        if (!video.videoWidth || !video.videoHeight) throw new Error('capture failed');
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        return await new Promise((resolve, reject) => {
+            canvas.toBlob(b => b ? resolve(b) : reject(new Error('capture failed')), 'image/png');
+        });
+    } finally {
+        try { stream.getTracks().forEach(t => t.stop()); } catch (e) { /* already stopped */ }
+        video.srcObject = null;
+    }
+}
+
+async function takeScreenshot(ownerId) {
+    // The prompt can outlive the session that opened it. Report only to that
+    // profile, so a filename never appears in somebody else's notifications.
+    const notify = (title, message, opts) => {
+        const current = Users.getCurrent();
+        if (ownerId && (!current || current.id !== ownerId)) return;
+        Notifications.info(title, message, opts);
+    };
+    let blob;
+    try {
+        blob = await captureScreenFrame();
+    } catch (err) {
+        // Cancelling the browser's capture picker is not an error.
+        if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) return;
+        notify('Screenshot unavailable',
+            'This browser cannot capture the screen. Use the Snipping Tool instead.',
+            { appId: 'system', icon: UIIcons.action('camera', 20) });
+        return;
+    }
+    const fileName = screenshotName();
+    // The capture prompt can outlive a session switch: keep writing to the
+    // profile that pressed PrintScreen, as shell-owned work.
+    const home = Users.homeFor(ownerId);
+    const pictures = Users.homeFor(ownerId, ['Pictures']);
+    const icon = UIIcons.action('camera', 20);
+    let saved = false;
+    try {
+        if (!FSGuard.asShell(() => FileSystem.itemExists(pictures))()) {
+            FSGuard.asShell(() => FileSystem.createFolder(home, 'Pictures'))();
+        }
+        saved = await FSGuard.asShell(() => FileSystem.writeFileBlob(pictures, fileName, blob, 'png'))();
+    } catch (e) { saved = false; }
+    if (saved) {
+        notify('Screenshot saved', `Pictures/${fileName}`, { appId: 'system', icon, tag: 'screenshot' });
+    } else {
+        notify('Screenshot failed', 'The picture could not be saved to Pictures.', { appId: 'system', icon, tag: 'screenshot' });
+    }
+}
+
 function setupScreenshotCapture() {
     Keyboard.register('PRINTSCREEN', (e) => {
         e.preventDefault();
-
-            const flash = document.createElement('div');
-            flash.style.cssText = 'position:fixed;inset:0;background:white;z-index:999999;opacity:0;transition:opacity 0.08s ease-out;pointer-events:none;';
-            document.body.appendChild(flash);
-
-            requestAnimationFrame(() => {
-                flash.style.opacity = '0.9';
-                setTimeout(() => {
-                    flash.style.opacity = '0';
-                    setTimeout(() => flash.remove(), 150);
-                }, 100);
-            });
-
-            const now = new Date();
-            const ts = now.toISOString().replace(/[:.]/g, '-').slice(0, 19);
-            const fileName = `Screenshot ${ts}.png`;
-
-            const canvas = document.createElement('canvas');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = '#1a1a2e';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 24px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Screenshot Captured', canvas.width / 2, canvas.height / 2 - 20);
-
-            ctx.font = '14px sans-serif';
-            ctx.fillStyle = '#aaaaaa';
-            ctx.fillText(now.toLocaleString(), canvas.width / 2, canvas.height / 2 + 15);
-
-            const dataUrl = canvas.toDataURL('image/png');
-            const picturesPath = Users.home(['Pictures']);
-            // Screenshots can exceed the localStorage budget — store raw
-            // bytes in the blob store, falling back to inline on failure.
-            canvas.toBlob(async (blob) => {
-                let saved = false;
-                if (blob) {
-                    try { saved = await FileSystem.writeFileBlob(picturesPath, fileName, blob, 'png'); } catch (e) { saved = false; }
-                }
-                if (!saved) {
-                    saved = FileSystem.createFile(picturesPath, fileName, dataUrl, 'png');
-                    FileSystem.flush();
-                }
-                showScreenshotToast(fileName, saved);
-            }, 'image/png');
+        const owner = Users.getCurrent();
+        takeScreenshot(owner ? owner.id : null).catch(() => { /* screenshot is best-effort */ });
     }, { system: true, description: 'Take screenshot' });
-}
-
-function showScreenshotToast(fileName, saved) {
-    const toast = document.createElement('div');
-    toast.style.cssText = 'position:fixed;bottom:60px;right:20px;background:var(--window-bg);border:1px solid var(--window-border);border-radius:8px;padding:12px 20px;font-size:13px;color:var(--text-primary);box-shadow:0 4px 20px rgba(0,0,0,0.3);z-index:99999;display:flex;align-items:center;gap:10px;animation:windowOpen 0.2s ease-out;';
-    toast.innerHTML = `<span style="width:20px;height:20px;display:inline-flex;flex-shrink:0;">${UIIcons.action('camera', 20)}</span><div><div style="font-weight:500;">${saved ? 'Screenshot saved' : 'Screenshot failed (disk full)'}</div><div style="font-size:11px;color:var(--text-secondary);">Pictures/${fileName}</div></div>`;
-    document.body.appendChild(toast);
-    setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 2500);
 }

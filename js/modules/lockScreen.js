@@ -95,7 +95,9 @@ const LockScreen = (() => {
         }
         const unlockBtn = el.querySelector('.lock-unlock-btn');
         if (unlockBtn) unlockBtn.addEventListener('click', () => unlock());
-        el.querySelector('.lock-switch').addEventListener('click', () => { unlock(); LoginScreen.show({ canCancel: true }); });
+        // The picker replaces the lock overlay, but the device stays locked:
+        // it shows no Cancel button and remains until someone signs in.
+        el.querySelector('.lock-switch').addEventListener('click', () => { unlock(); LoginScreen.show({ canCancel: true, locked: true }); });
 
         tickClock();
     }

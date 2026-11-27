@@ -1468,7 +1468,7 @@ const Settings = (() => {
                 <div style="padding-top:12px;">
                     <button id="acc-add-btn" style="padding:8px 16px;background:var(--accent-color,#0078D4);border:none;border-radius:6px;color:white;font-size:13px;cursor:pointer;">+ Add account</button>
                 </div>
-                <div style="font-size:12px;color:#888;margin-top:12px;">Adding, removing and changing account types requires administrator approval (UAC).</div>
+                <div style="font-size:12px;color:#888;margin-top:12px;">Managing other accounts (adding, removing, renaming, changing types) requires administrator approval (UAC).</div>
             </div>
         `;
 
@@ -1489,6 +1489,8 @@ const Settings = (() => {
 
                 if (action === 'rename') {
                     const acc = Users.getAccount(id);
+                    // Renaming somebody else's account is an administrator action.
+                    if (!isSelf && !(await requireAdmin(`Rename the account "${acc ? acc.name : id}"?`))) return;
                     const name = await Popup.textbox('Rename account', 'Enter the new display name:', { value: acc ? acc.name : '' });
                     if (name && name.trim()) {
                         Users.renameAccount(id, name);
@@ -2004,9 +2006,17 @@ const Settings = (() => {
             return;
         }
 
-        if (win.element.style.display === 'none') {
-            win.element.style.display = 'flex';
-        }
+        // A Settings window can belong to another live profile (the app module
+        // is a singleton). Never touch it from this session: it stays hidden.
+        const me = Users.getCurrent();
+        if (win.userId && me && win.userId !== me.id) return;
+        // Restore through WindowManager (never a raw display flip): this keeps
+        // session and virtual-desktop visibility authoritative.
+        if (WindowManager.isMinimized(win.id)) WindowManager.setMinimized(win.id, false);
+        try {
+            const desk = VirtualDesktops.getDesktopOf(win.id);
+            if (desk && desk !== VirtualDesktops.getActiveId()) VirtualDesktops.switchTo(desk);
+        } catch (e) { /* virtual desktops unavailable */ }
         WindowManager.focusWindow(win.id);
         renderPage();
         refreshSidebarUser();

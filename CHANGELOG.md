@@ -4,6 +4,18 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.18.0] - 2026-11-27
+
+### Changed
+- **PrintScreen now takes a real screenshot.** Instead of saving a generated placeholder labelled "Screenshot Captured", the shell asks the browser for a capture source, grabs one frame at its native resolution, writes it to the pressing profile's `Pictures` folder, and reports the result through Notifications. Cancelling the browser picker stays silent; a browser without screen capture points to the Snipping Tool.
+
+### Fixed
+- **The lock screen's "Switch user" can no longer be cancelled back into the unlocked desktop.** A picker opened from the lock screen has no Cancel button (including after a failed sign-in) and stays up until somebody signs in.
+- **File Explorer and Settings restore windows through `WindowManager`** instead of writing `element.style.display`, so a window owned by another profile or virtual desktop cannot be revealed. Opening a folder reuses only the current profile's Explorer window and switches to its virtual desktop when needed.
+- **Renaming another account in Settings > Accounts now requires UAC**, matching account type changes, password resets and account removal.
+- **A failed first shell boot is retried** on the next sign-in instead of leaving the shell marked as built, and a failed profile boot no longer leaves that profile as the foreground session.
+- **Apps whose manifest omits `associations` no longer fail to launch**, and popup values, labels, placeholders and window titles are HTML-escaped.
+- Live mode's warning now says that Store installs are kept in memory for the session, instead of claiming that apps cannot be installed.
 ## [15.17.0] - 2026-11-12
 
 ### Added

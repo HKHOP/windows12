@@ -2,6 +2,7 @@ import AppIcons from '../../modules/appIcons.js';
 import AppLoader from '../../modules/appLoader.js';
 import UIIcons from '../../modules/uiIcons.js';
 import WindowManager from '../../modules/windowManager.js';
+import VirtualDesktops from '../../modules/virtualDesktops.js';
 import ContextMenu from '../../modules/contextMenu.js';
 import FileSystem from '../../modules/fileSystem.js';
 import UserActivity from '../../modules/userActivity.js';
@@ -107,11 +108,18 @@ const FileExplorer = (() => {
         }
     }
 
+    // Restore/focus through WindowManager: a raw display flip would reveal a
+    // window that belongs to another profile or another virtual desktop.
     function focusExplorerWindow(rec) {
-        if (rec.win.element.style.display === 'none') {
-            rec.win.element.style.display = 'flex';
-        }
-        WindowManager.focusWindow(rec.win.id);
+        const win = rec && rec.win;
+        if (!win || !win.element.isConnected) return false;
+        if (WindowManager.isMinimized(win.id)) WindowManager.setMinimized(win.id, false);
+        try {
+            const desk = VirtualDesktops.getDesktopOf(win.id);
+            if (desk && desk !== VirtualDesktops.getActiveId()) VirtualDesktops.switchTo(desk);
+        } catch (e) { /* virtual desktops unavailable */ }
+        WindowManager.focusWindow(win.id);
+        return true;
     }
 
     // Settings > Files changes how the listing is drawn, so every open window
@@ -2428,11 +2436,19 @@ const FileExplorer = (() => {
     function openPath(path) {
         pruneClosedWindows();
         const safe = path && FileSystem.isFolder(path) ? path : null;
-        if (openWindows.size > 0) {
-            const rec = [...openWindows.values()].pop();
-            focusExplorerWindow(rec);
-            if (safe) addTab(rec.win, rec.state, safe);
-            return;
+        // Windows are owned by the session that opened them. Reusing the last
+        // window blindly would focus (and could reveal) another profile's
+        // Explorer; fall back to a fresh window on this profile instead.
+        const me = Users.getCurrent();
+        const uid = me ? me.id : null;
+        const mine = [...openWindows.values()].filter(rec =>
+            rec.win.element.isConnected && (!uid || !rec.win.userId || rec.win.userId === uid));
+        if (mine.length > 0) {
+            const rec = mine.pop();
+            if (focusExplorerWindow(rec)) {
+                if (safe) addTab(rec.win, rec.state, safe);
+                return;
+            }
         }
         launch(safe ? { path: safe } : {});
     }
