@@ -4,6 +4,12 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.18.2] - 2026-11-27
+
+### Fixed
+- **Ex/port opens again.** The app called `Users.home(...)` while building its Import screen without importing the users module, so launching it failed with `Users is not defined`. It now imports the module and the window opens normally. *(Ex/port 1.0.1.)*
+- **Local HTML files open in the Browser preview.** HTML was registered after Notepad, so a double-click opened the source instead of a rendered page; the desktop and other file entry points also bypassed file associations. Browser is now the default HTML viewer and Notepad stays available under Open With. Stored `data:` and `blob:` pages are decoded before display, and the desktop, Start menu, search, taskbar pins and shortcuts load the built-in viewers before falling back to Notepad. *(File Explorer 1.5.4.)*
+
 ## [15.18.1] - 2026-11-27
 
 ### Fixed
