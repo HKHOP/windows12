@@ -1,6 +1,7 @@
 import WindowManager from '../../modules/windowManager.js';
 import FileSystem from '../../modules/fileSystem.js';
 import AppIcons from '../../modules/appIcons.js';
+import Users from '../../modules/users.js';
 
 const ExportImport = (() => {
     const icon = AppIcons.get('export');

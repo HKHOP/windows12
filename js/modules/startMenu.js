@@ -305,8 +305,15 @@ const StartMenu = (() => {
         let opened = false;
         try { opened = FileAssociations.openDefault(path); } catch { opened = false; }
         if (opened) return;
-        AppLoader.ensureLoadedById('notepad').then(app => {
-            if (app && typeof app.launch === 'function') app.launch(path, path[path.length - 1]);
+        // File Explorer owns the built-in viewers. Load it, then retry once
+        // before falling back to a bare Notepad window.
+        AppLoader.ensureLoadedById('fileExplorer').then(() => {
+            let retried = false;
+            try { retried = FileAssociations.openDefault(path); } catch { retried = false; }
+            if (retried) return;
+            return AppLoader.ensureLoadedById('notepad').then(app => {
+                if (app && typeof app.launch === 'function') app.launch(path, path[path.length - 1]);
+            });
         }).catch(() => {});
     }
 

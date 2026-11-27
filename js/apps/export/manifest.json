@@ -3,7 +3,7 @@
     "id": "export",
     "uuid": "0e5fc68f-7379-4027-bb52-67ff7a23b4f2",
     "name": "Ex/port",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "distribution": "store",
     "entry": "main.js",
     "associations": [],

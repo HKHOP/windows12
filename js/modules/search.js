@@ -217,10 +217,22 @@ const Search = (() => {
                 // This used to pop the filename (so it read the folder) and
                 // launch an empty Notepad.
                 const g = window._FSGuard;
-                try {
-                    if (g) g.asShell(() => FileAssociations.openDefault(filePath))();
-                    else FileAssociations.openDefault(filePath);
-                } catch (e) { /* unreadable/corrupt */ }
+                const open = () => {
+                    try {
+                        return g
+                            ? g.asShell(() => FileAssociations.openDefault(filePath))()
+                            : FileAssociations.openDefault(filePath);
+                    } catch (e) {
+                        return false;
+                    }
+                };
+                if (!open()) {
+                    // File Explorer owns the built-in viewers. Load it and
+                    // retry once, so HTML opens in the browser preview.
+                    AppLoader.ensureLoadedById('fileExplorer').then(() => {
+                        open();
+                    }).catch(() => { /* crash monitor reports load failures */ });
+                }
                 close();
             });
         });

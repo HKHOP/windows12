@@ -1485,6 +1485,25 @@ const FileExplorer = (() => {
         });
     }
 
+    function decodeStoredHtml(content) {
+        if (typeof content !== 'string' || !content.startsWith('data:')) return content;
+        const comma = content.indexOf(',');
+        if (comma < 0) return content;
+        const meta = content.slice(5, comma);
+        const data = content.slice(comma + 1);
+        try {
+            if (/;base64/i.test(meta)) {
+                const binary = atob(data);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                return new TextDecoder().decode(bytes);
+            }
+            return decodeURIComponent(data);
+        } catch {
+            return content;
+        }
+    }
+
     function openFileWithBrowser(itemPath) {
         const content = FileSystem.readFile(itemPath);
         if (content === null) return;
@@ -1492,16 +1511,14 @@ const FileExplorer = (() => {
         UserActivity.trackFileOpen(itemPath, name);
 
         const displayPath = itemPath.map((p, i) => i === 0 ? 'C:' : p).join('\\');
-        const secureContent = sanitizeLocalHtml(content);
-
         const browserIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#2196F3" stroke-width="2"/><path d="M2 12h20" stroke="#2196F3" stroke-width="1.5"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" stroke="#2196F3" stroke-width="1.5"/></svg>`;
 
         const content2 = `
             <div style="position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;overflow:hidden;">
                 <div style="display:flex;align-items:center;gap:8px;padding:6px 12px;background:rgba(128,128,128,0.12);border-bottom:1px solid var(--window-border);flex-shrink:0;">
-                    <span style="color:var(--text-secondary);font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${displayPath}">${displayPath}</span>
+                    <span style="color:var(--text-secondary);font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeAttr(displayPath)}">${escapeHtml(displayPath)}</span>
                 </div>
-                <iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" style="flex:1 1 0%;width:100%;height:100%;min-height:0;min-width:0;display:block;border:none;background:white;" srcdoc="${escapeAttr(secureContent)}"></iframe>
+                <iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" style="flex:1 1 0%;width:100%;height:100%;min-height:0;min-width:0;display:block;border:none;background:white;"></iframe>
                 <div style="padding:3px 12px;border-top:1px solid var(--window-border);display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);flex-shrink:0;">
                     <span>Local file</span>
                     <span>Restricted mode</span>
@@ -1509,7 +1526,23 @@ const FileExplorer = (() => {
             </div>
         `;
 
-        WindowManager.createWindow('browser', `${name} - Browser`, browserIcon, content2, { width: 800, height: 500 });
+        const win = WindowManager.createWindow('browser', `${name} - Browser`, browserIcon, content2, { width: 800, height: 500 });
+        const iframe = win.element.querySelector('.window-body iframe');
+        if (!iframe) return;
+        const show = (html) => {
+            if (iframe.isConnected) iframe.srcdoc = sanitizeLocalHtml(String(html));
+        };
+        const showError = () => {
+            if (iframe.isConnected) iframe.srcdoc = '<!doctype html><meta charset="utf-8"><body style="font-family:Segoe UI,sans-serif;padding:24px;color:#333;">Could not read this file.</body>';
+        };
+        if (typeof content === 'string' && /^blob:/i.test(content)) {
+            fetch(content).then((response) => {
+                if (!response.ok) throw new Error('read failed');
+                return response.text();
+            }).then(show).catch(showError);
+        } else {
+            show(decodeStoredHtml(content));
+        }
     }
 
     function openFileWithTerminal(itemPath, entry) {
@@ -1735,6 +1768,11 @@ const FileExplorer = (() => {
             const name = p[p.length - 1];
             return { name, ext: (name.split('.').pop() || '').toLowerCase() };
         };
+        // HTML goes to the browser preview first: it is the useful default.
+        // Notepad stays a candidate so Open With can still edit the source.
+        FileAssociations.registerViewer('browser',
+            ['html', 'htm'],
+            (p) => openFileWithBrowser(p));
         FileAssociations.registerViewer('notepad',
             ['txt', 'md', 'json', 'js', 'html', 'css', 'log', 'cfg', 'xml', 'yml', 'yaml', 'csv'],
             (p) => openFileWithNotepad(p));
@@ -1744,9 +1782,6 @@ const FileExplorer = (() => {
         FileAssociations.registerViewer('terminal',
             ['bat', 'cmd', 'vbs', 'vbe'],
             (p) => openFileWithTerminal(p, entryFrom(p)));
-        FileAssociations.registerViewer('browser',
-            ['html', 'htm'],
-            (p) => openFileWithBrowser(p));
     }
 
     // ---------- tabs ----------

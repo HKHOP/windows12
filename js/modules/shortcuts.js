@@ -453,14 +453,18 @@ const Shortcuts = (() => {
         } catch { opened = false; }
         if (opened) return true;
 
-        // No association/viewer yet (File Explorer registers its viewers on
-        // first launch) — fall back to Notepad, which renders anything.
-        const notepad = AppLoader.folderFor('notepad');
-        if (notepad) {
-            AppLoader.ensureLoaded(notepad).then(app => {
+        // File Explorer owns the built-in viewers. Load it, then retry once
+        // before falling back to Notepad, which renders anything.
+        AppLoader.ensureLoadedById('fileExplorer').then(() => {
+            let retried = false;
+            try { retried = FileAssociations.openDefault(path); } catch { retried = false; }
+            if (retried) return;
+            const notepad = AppLoader.folderFor('notepad');
+            if (!notepad) return;
+            return AppLoader.ensureLoaded(notepad).then(app => {
                 if (app && typeof app.launch === 'function') app.launch(path, path[path.length - 1]);
-            }).catch(() => { /* crash monitor reports load failures */ });
-        }
+            });
+        }).catch(() => { /* crash monitor reports load failures */ });
         return true;
     }
 

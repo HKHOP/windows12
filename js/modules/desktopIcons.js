@@ -12,6 +12,7 @@ import Sounds from './sounds.js';
 import Users from './users.js';
 import Shortcuts from './shortcuts.js';
 import FileNames from './fileNames.js';
+import FileAssociations from './fileAssociations.js';
 
 
 const DesktopIcons = (() => {
@@ -1020,6 +1021,16 @@ const DesktopIcons = (() => {
             Shortcuts.open(path);
             return;
         }
+        // Desktop icons use the same associations as Explorer, so HTML opens
+        // in the browser preview and images in Photos. File Explorer installs
+        // its built-in viewers the first time one is needed.
+        if (FileAssociations.openDefault(path)) return;
+        AppLoader.ensureLoadedById('fileExplorer').then(() => {
+            if (!FileAssociations.openDefault(path)) openFileInNotepad(path);
+        }).catch(() => openFileInNotepad(path));
+    }
+
+    function openFileInNotepad(path) {
         const content = FileSystem.readFile(path);
         if (content === null) return;
         const name = path[path.length - 1];
