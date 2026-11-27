@@ -1,5 +1,5 @@
 {
-  "version": "15.18.0",
+  "version": "15.18.1",
   "css": [
     "css/browser.css",
     "css/clipboard.css",
@@ -213,7 +213,7 @@
     "css/browser.css": 12265,
     "css/clipboard.css": 4532,
     "css/contextmenu.css": 1295,
-    "css/main.css": 25675,
+    "css/main.css": 26174,
     "css/notifications.css": 9283,
     "css/popup.css": 2528,
     "css/search.css": 8256,
@@ -292,7 +292,7 @@
     "js/modules/coreStore.js": 8740,
     "js/modules/crashMonitor.js": 9140,
     "js/modules/cursor.js": 32708,
-    "js/modules/desktopIcons.js": 48782,
+    "js/modules/desktopIcons.js": 48813,
     "js/modules/factoryReset.js": 2485,
     "js/modules/fileAssociations.js": 18265,
     "js/modules/fileNames.js": 3396,
@@ -305,7 +305,7 @@
     "js/modules/iframeHibernation.js": 6784,
     "js/modules/iframePointer.js": 13437,
     "js/modules/iframeViewportFix.js": 8208,
-    "js/modules/keyboard.js": 8263,
+    "js/modules/keyboard.js": 9763,
     "js/modules/linkRouter.js": 2977,
     "js/modules/liveModules.js": 9672,
     "js/modules/lockScreen.js": 9472,

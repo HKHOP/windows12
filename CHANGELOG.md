@@ -4,6 +4,11 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.18.1] - 2026-11-27
+
+### Fixed
+- **An iPad with a mouse or hardware keyboard can no longer select the OS UI.** The shell now applies the WebKit-prefixed `user-select` rule and re-enables native selection only inside text fields and editable regions. Ctrl/Cmd+A outside those fields no longer selects the whole page, and drag-selection no longer paints labels, buttons and window chrome blue; app-specific select-all shortcuts still run, and Ctrl/Cmd+A on the desktop still selects its icons.
+
 ## [15.18.0] - 2026-11-27
 
 ### Changed

@@ -59,7 +59,19 @@ html, body {
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     background: #000;
     user-select: none;
+    /* Safari needs the prefixed form; without it an iPad with a trackpad
+       can drag-select the shell chrome. Editable fields opt back in below. */
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     color: var(--text-primary);
+}
+
+/* Text fields are the only UI that should ever show the native selection
+   highlight or the iOS copy/paste callout. */
+input, textarea, [contenteditable]:not([contenteditable="false"]) {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
 }
 
 body {

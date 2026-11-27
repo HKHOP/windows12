@@ -142,9 +142,42 @@ const Keyboard = (() => {
         }
     }
 
+    // Native browser text selection is for editable fields only. The OS is a
+    // desktop, not a document: on an iPad with a hardware keyboard, Cmd+A
+    // otherwise selects the whole page and paints every label and button blue.
+    // Drag-selection gets the same treatment, which also covers Safari's
+    // prefixed user-select quirks.
+    function allowsTextSelection(target) {
+        const el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+        if (!el || !el.closest) return false;
+        if (el.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return true;
+        try {
+            const style = getComputedStyle(el);
+            const value = style.userSelect || style.webkitUserSelect || '';
+            return value === 'text' || value === 'all';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function guardSelectAll(e) {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+        if (String(e.key || '').toLowerCase() !== 'a') return;
+        if (allowsTextSelection(e.target)) return;
+        // Do not stop propagation: an app's own Ctrl/Cmd+A shortcut still runs.
+        e.preventDefault();
+    }
+
+    function guardSelectStart(e) {
+        if (allowsTextSelection(e.target)) return;
+        e.preventDefault();
+    }
+
     function ensureInstalled() {
         if (installed) return;
         installed = true;
+        document.addEventListener('keydown', guardSelectAll, true);
+        document.addEventListener('selectstart', guardSelectStart, true);
         document.addEventListener('keydown', dispatch);
     }
 

@@ -196,11 +196,13 @@ const DesktopIcons = (() => {
             const focusedWin = document.activeElement && document.activeElement.closest
                 ? document.activeElement.closest('.app-window') : null;
             if (focusedWin) return;
-            if (selected.size === 0) return;
             if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
                 e.preventDefault();
                 selectAll();
-            } else if (e.key === 'Delete' || e.key === 'Backspace') {
+                return;
+            }
+            if (selected.size === 0) return;
+            if (e.key === 'Delete' || e.key === 'Backspace') {
                 e.preventDefault();
                 deleteSelected();
             } else if (e.key === 'Escape') {
