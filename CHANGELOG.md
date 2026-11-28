@@ -4,6 +4,13 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.19.0] - 2026-11-27
+
+### Changed
+- **The native ports now look and behave like the sites they clone.** Every native client was rebuilt around its real information architecture instead of a generic list: **Reddit** (1.2.0) gains the orange header, community rail, sort tabs, post composer, feeds with images, voting, saving and threaded comments; **Trello** (1.2.0) gains the blue board chrome, drag-and-drop cards, list and card editing, labels, due dates, checklists and comments; **GitHub** (1.2.0) gains repository and user search, trending, README rendering, star history and profiles; **GitLab** (1.2.0) gains Explore, sortable project cards, READMEs, languages and stars.
+- **Reference and developer clients were brought up to date too.** **Stack Overflow** (1.2.0) now has Home/Questions/Tags/Users/Saves, question stats, tag filters and full question pages with answers; **Hacker News** (1.2.0) uses the cream-and-orange ranked feed with threaded comments; **Google Maps** (1.2.0) is a real pan-and-zoom OpenStreetMap view with place search, reverse geocoding, category shortcuts and attribution.
+- **Wikipedia** (1.2.0) is a Vector 2022-style reader with the featured feed, search results, article HTML, infoboxes, tables, references and a table of contents. **Weather** (1.2.0) adds a saved-city rail, hourly and 7-day forecasts, detail tiles, Celsius/Fahrenheit switching and geolocation. **Google Translate** (1.2.0) adds a two-panel editor, language swapping, copy and speech, translation history and a saved phrasebook.
+
 ## [15.18.3] - 2026-11-27
 
 ### Fixed
