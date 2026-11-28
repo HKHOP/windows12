@@ -4,6 +4,11 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.18.3] - 2026-11-27
+
+### Fixed
+- **Wallpaper changes work again when Multiple Desktops is in use.** Switching desktops repainted the gradient after the image had been applied, and the `background` shorthand reset the image, so a custom wallpaper vanished on every switch. Wallpaper painting now goes through one `SystemConfig` helper: the gradient is painted first, the image is layered after it, and a per-desktop override replaces only the gradient. Choosing a new system image or preset also clears the active desktop's stale override so the change is visible immediately.
+
 ## [15.18.2] - 2026-11-27
 
 ### Fixed
