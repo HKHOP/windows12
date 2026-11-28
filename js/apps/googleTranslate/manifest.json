@@ -3,7 +3,7 @@
   "id": "googleTranslate",
   "uuid": "9d7da32a-87cf-46a4-9522-dafa2265226e",
   "name": "Google Translate",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],

@@ -3,7 +3,7 @@
   "id": "github",
   "uuid": "41d51b25-78de-4fd9-b4cd-d21642aff467",
   "name": "GitHub",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],

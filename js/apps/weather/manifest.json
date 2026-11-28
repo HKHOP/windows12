@@ -3,7 +3,7 @@
   "id": "weather",
   "uuid": "25552070-4486-420c-818c-33b15cd7dfd9",
   "name": "Weather",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],
