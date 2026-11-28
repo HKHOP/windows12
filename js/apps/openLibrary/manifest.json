@@ -1,0 +1,31 @@
+{
+  "manifestVersion": 1,
+  "id": "openLibrary",
+  "uuid": "75f1e6ee-11ec-481e-bb2c-85752ae631d3",
+  "name": "Open Library",
+  "version": "1.0.0",
+  "distribution": "store",
+  "entry": "main.js",
+  "associations": [],
+  "permissions": ["network"],
+  "store": {
+    "developer": "Internet Archive",
+    "category": "Reference",
+    "rating": 4.7,
+    "reviews": 834,
+    "description": "Native Open Library client: search millions of books, browse subjects, follow authors and keep a personal reading shelf.",
+    "features": [
+      "Search books, authors and subjects",
+      "Author pages and work details",
+      "Read or borrow through the Internet Archive",
+      "Personal shelf saved per account"
+    ],
+    "screenshots": [
+      { "bg": "linear-gradient(135deg, #20342e, #b8462e)", "text": "A library for everyone" },
+      { "bg": "#fbf7ef", "text": "Book details and shelf" }
+    ],
+    "size": "1 MB",
+    "ageRating": "3+"
+  },
+  "icon": "assets/icon.svg"
+}

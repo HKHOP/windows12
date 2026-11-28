@@ -1,0 +1,31 @@
+{
+  "manifestVersion": 1,
+  "id": "anilist",
+  "uuid": "788cc53c-a71f-4c76-b27b-ca1bf491f745",
+  "name": "AniList",
+  "version": "1.0.0",
+  "distribution": "store",
+  "entry": "main.js",
+  "associations": [],
+  "permissions": ["network"],
+  "store": {
+    "developer": "AniList",
+    "category": "Entertainment",
+    "rating": 4.7,
+    "reviews": 1274,
+    "description": "Native AniList client for discovering anime and manga, with seasonal charts, detailed pages and a local list.",
+    "features": [
+      "Trending, popular and top-rated anime and manga",
+      "Seasonal charts and title search",
+      "Characters, relations and recommendations",
+      "Local watch and reading list"
+    ],
+    "screenshots": [
+      { "bg": "linear-gradient(135deg, #6c5ce7, #00cec9)", "text": "Discover anime" },
+      { "bg": "#121527", "text": "Title details" }
+    ],
+    "size": "1 MB",
+    "ageRating": "13+"
+  },
+  "icon": "assets/icon.svg"
+}

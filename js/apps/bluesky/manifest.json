@@ -1,0 +1,31 @@
+{
+  "manifestVersion": 1,
+  "id": "bluesky",
+  "uuid": "3921af6e-417d-4d1f-9087-164ddfac90fa",
+  "name": "Bluesky",
+  "version": "1.0.0",
+  "distribution": "store",
+  "entry": "main.js",
+  "associations": [],
+  "permissions": ["network"],
+  "store": {
+    "developer": "Bluesky Social",
+    "category": "Social",
+    "rating": 4.6,
+    "reviews": 1842,
+    "description": "Native Bluesky client with a public What’s Hot feed, threads, profiles, search and optional sign-in with an app password.",
+    "features": [
+      "Public Discover feed and full threads",
+      "Profiles, actor search and post search after sign-in",
+      "Following timeline and notifications",
+      "Compose, like and repost from the desktop"
+    ],
+    "screenshots": [
+      { "bg": "linear-gradient(135deg, #1185fe, #0a3d75)", "text": "Discover Bluesky" },
+      { "bg": "#0a0f18", "text": "Threads and profiles" }
+    ],
+    "size": "1 MB",
+    "ageRating": "13+"
+  },
+  "icon": "assets/icon.svg"
+}

@@ -1,0 +1,31 @@
+{
+  "manifestVersion": 1,
+  "id": "internetArchive",
+  "uuid": "fe5fede3-0917-44b6-859f-b5c173f2c624",
+  "name": "Internet Archive",
+  "version": "1.0.0",
+  "distribution": "store",
+  "entry": "main.js",
+  "associations": [],
+  "permissions": ["network"],
+  "store": {
+    "developer": "Internet Archive",
+    "category": "Reference",
+    "rating": 4.6,
+    "reviews": 967,
+    "description": "Native Internet Archive browser: search millions of free recordings, films, texts and images, with in-app playback.",
+    "features": [
+      "Search audio, video, texts and images",
+      "In-app audio and video playback",
+      "Item metadata and file downloads",
+      "Popular items and paged results"
+    ],
+    "screenshots": [
+      { "bg": "linear-gradient(135deg, #0f1216, #4a90d9)", "text": "Universal access" },
+      { "bg": "#121820", "text": "Archive player" }
+    ],
+    "size": "1 MB",
+    "ageRating": "13+"
+  },
+  "icon": "assets/icon.svg"
+}

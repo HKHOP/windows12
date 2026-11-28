@@ -1,0 +1,31 @@
+{
+  "manifestVersion": 1,
+  "id": "tvmaze",
+  "uuid": "50838570-1417-4d68-bc24-ebdad3e03071",
+  "name": "TVmaze",
+  "version": "1.0.0",
+  "distribution": "store",
+  "entry": "main.js",
+  "associations": [],
+  "permissions": ["network"],
+  "store": {
+    "developer": "TVmaze",
+    "category": "Entertainment",
+    "rating": 4.6,
+    "reviews": 612,
+    "description": "Native TV guide for Windows 12: daily schedules, show search, episode guides and a local watchlist.",
+    "features": [
+      "Daily US, UK, Canadian and Australian schedules",
+      "Show search, cast and episode guides",
+      "Local watchlist saved per account",
+      "Responsive native interface"
+    ],
+    "screenshots": [
+      { "bg": "linear-gradient(135deg, #ff6b35, #ffb703)", "text": "Today on TV" },
+      { "bg": "#241a3a", "text": "Show details" }
+    ],
+    "size": "1 MB",
+    "ageRating": "13+"
+  },
+  "icon": "assets/icon.svg"
+}
