@@ -1,5 +1,5 @@
 {
-  "version": "15.18.2",
+  "version": "15.18.3",
   "css": [
     "css/browser.css",
     "css/clipboard.css",
@@ -328,7 +328,7 @@
     "js/modules/siteBase.js": 3578,
     "js/modules/sounds.js": 7129,
     "js/modules/startMenu.js": 33627,
-    "js/modules/systemConfig.js": 34659,
+    "js/modules/systemConfig.js": 35305,
     "js/modules/taskbar.js": 50659,
     "js/modules/touch.js": 33907,
     "js/modules/tray.js": 13993,
@@ -338,7 +338,7 @@
     "js/modules/userActivity.js": 4380,
     "js/modules/users.js": 21244,
     "js/modules/vbsEngine.js": 61218,
-    "js/modules/virtualDesktops.js": 19947,
+    "js/modules/virtualDesktops.js": 19557,
     "js/modules/virtualKeyboard.js": 29491,
     "js/modules/windowManager.js": 40630,
     "js/modules/windowState.js": 4929,

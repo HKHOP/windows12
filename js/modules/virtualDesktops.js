@@ -30,27 +30,9 @@ const VirtualDesktops = (() => {
     const MAX_DESKTOPS = 10;
     const DEFAULT_ID = 'desktop-1';
 
-    // Mirrors SystemConfig's wallpaper table so a desktop override can be
-    // applied (and the global style re-applied when leaving an override)
-    // without fighting SystemConfig.apply().
-    const WALLPAPERS = {
-        dark: {
-            gradient: 'linear-gradient(135deg, #0a1628 0%, #1a1a3e 30%, #2d1b4e 60%, #0a1628 100%)',
-            blue: 'linear-gradient(135deg, #001a33 0%, #003366 50%, #001a33 100%)',
-            purple: 'linear-gradient(135deg, #1a0033 0%, #4a0080 50%, #1a0033 100%)',
-            green: 'linear-gradient(135deg, #001a00 0%, #004d00 50%, #001a00 100%)',
-            sunset: 'linear-gradient(135deg, #1a0a00 0%, #663300 30%, #cc6600 60%, #1a0a00 100%)',
-            solid: '#1a1a2e'
-        },
-        light: {
-            gradient: 'linear-gradient(135deg, #e8f0fe 0%, #d0e0f5 30%, #c5d5f0 60%, #e8f0fe 100%)',
-            blue: 'linear-gradient(135deg, #e0f0ff 0%, #b0d4f1 50%, #e0f0ff 100%)',
-            purple: 'linear-gradient(135deg, #f0e8ff 0%, #d5c0f0 50%, #f0e8ff 100%)',
-            green: 'linear-gradient(135deg, #e8f5e8 0%, #c0e0c0 50%, #e8f5e8 100%)',
-            sunset: 'linear-gradient(135deg, #fff5e8 0%, #f0d5b0 50%, #fff5e8 100%)',
-            solid: '#e8e8f0'
-        }
-    };
+    // The styles the per-desktop override can use. Painting is delegated to
+    // SystemConfig so the system image wallpaper and the gradient table are
+    // never duplicated (or overwritten) here.
     const WALLPAPER_NAMES = { gradient: 'Default blue', blue: 'Blue', purple: 'Purple', green: 'Green', sunset: 'Sunset', solid: 'Solid' };
 
     // Per-user state, loaded lazily: userId -> { desktops, activeId }.
@@ -164,6 +146,33 @@ const VirtualDesktops = (() => {
         } catch { /* noop */ }
     }
 
+    // SystemConfig paints the system wallpaper through apply(), which knows
+    // nothing about per-desktop overrides. When the system wallpaper itself
+    // changes, drop the active desktop's old override so the new choice is
+    // actually visible; any other config change just restores the override
+    // that SystemConfig painted over.
+    function watchSystemWallpaper() {
+        window.addEventListener('system-config-changed', (e) => {
+            const keys = (e && e.detail && e.detail.keys) || [];
+            const styleChanged = keys.includes('backgroundStyle');
+            const imageChanged = keys.includes('wallpaperImage') && !!SystemConfig.get('wallpaperImage');
+            const st = state();
+            const current = st.desktops.find(d => d.id === st.activeId);
+            const hadOverride = !!(current && current.wallpaper);
+            if (hadOverride && (styleChanged || imageChanged)) {
+                current.wallpaper = null;
+                save();
+            }
+            // SystemConfig.apply() already painted the system wallpaper. It
+            // only needs correcting here when an override was in effect (and
+            // was just cleared) or when another setting repainted over it.
+            if (hadOverride) {
+                applyWallpaper();
+                if (panel && Flyout.isOpen(panel)) renderPanel();
+            }
+        });
+    }
+
     function applyWallpaper() {
         try {
             const desktopEl = document.getElementById('wallpaper') || document.getElementById('desktop');
@@ -171,21 +180,10 @@ const VirtualDesktops = (() => {
             const st = state();
             const current = st.desktops.find(d => d.id === st.activeId);
             const override = current && current.wallpaper;
-            const theme = SystemConfig.get('darkMode') === false ? 'light' : 'dark';
-            if (!override && typeof SystemConfig.applyImageWallpaper === 'function' && SystemConfig.applyImageWallpaper(desktopEl)) {
-                // Custom image configured: gradient fallback is painted by
-                // SystemConfig.apply() underneath; the image lands on top.
-                // Re-assert the fallback in case a previous override set it.
-                const fallback = SystemConfig.get('backgroundStyle') || 'gradient';
-                desktopEl.style.background = (WALLPAPERS[theme] && WALLPAPERS[theme][fallback]) || WALLPAPERS[theme].gradient;
-                return;
-            }
             const style = override || SystemConfig.get('backgroundStyle') || 'gradient';
-            desktopEl.style.background = (WALLPAPERS[theme] && WALLPAPERS[theme][style]) || WALLPAPERS[theme].gradient;
-            desktopEl.style.backgroundImage = '';
-            desktopEl.style.backgroundSize = '';
-            desktopEl.style.backgroundPosition = '';
-            desktopEl.style.backgroundRepeat = '';
+            // A per-desktop override paints only its gradient; otherwise the
+            // system wallpaper (including a custom image) is applied.
+            SystemConfig.applyWallpaperTo(desktopEl, style, !override);
         } catch { /* desktop not ready */ }
     }
 
@@ -294,7 +292,7 @@ const VirtualDesktops = (() => {
         const st = state();
         const d = st.desktops.find(x => x.id === id);
         if (!d) return false;
-        d.wallpaper = (style && WALLPAPERS.dark[style]) ? style : null;
+        d.wallpaper = (style && Object.hasOwn(WALLPAPER_NAMES, style)) ? style : null;
         save();
         applyWallpaper();
         if (panel && Flyout.isOpen(panel)) renderPanel();
@@ -480,6 +478,7 @@ const VirtualDesktops = (() => {
         WindowManager.setDesktopProvider({ getActiveId: () => getActiveId() });
         buildPanel();
         registerShortcuts();
+        watchSystemWallpaper();
         activate();
     }
 

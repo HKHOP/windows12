@@ -111,14 +111,6 @@ const SystemConfig = (() => {
         }
     }
 
-    function clearWallpaperImageProps(desktop) {
-        if (!desktop) return;
-        desktop.style.backgroundImage = '';
-        desktop.style.backgroundSize = '';
-        desktop.style.backgroundPosition = '';
-        desktop.style.backgroundRepeat = '';
-    }
-
     function dropActiveWallpaperURL() {
         if (activeWallpaperURL && activeWallpaperURL.startsWith('blob:')) {
             try { URL.revokeObjectURL(activeWallpaperURL); } catch { /* noop */ }
@@ -175,6 +167,7 @@ const SystemConfig = (() => {
         save();
         apply();
         syncToFilesystem();
+        fireConfigChanged(['wallpaperImage']);
         return true;
     }
 
@@ -184,6 +177,7 @@ const SystemConfig = (() => {
         save();
         apply();
         syncToFilesystem();
+        fireConfigChanged(['wallpaperFit']);
         return true;
     }
 
@@ -308,6 +302,29 @@ const SystemConfig = (() => {
     function wallpaperGradient(style, isDark) {
         const table = isDark ? WALLPAPERS_DARK : WALLPAPERS_LIGHT;
         return table[style] || table.gradient;
+    }
+
+    // Paints a wallpaper layer. 'background' is a shorthand: assigning it
+    // resets background-image/size/position/repeat, so the custom image must
+    // be applied *after* the gradient fallback — never before it. Virtual
+    // desktops pass includeImage=false to paint a per-desktop gradient
+    // override without losing the user's system image.
+    function applyWallpaperTo(desktop, style, includeImage = true) {
+        if (!desktop) return false;
+        const table = config.darkMode === false ? WALLPAPERS_LIGHT : WALLPAPERS_DARK;
+        desktop.style.background = table[style] || table.gradient;
+        desktop.style.backgroundSize = '';
+        desktop.style.backgroundPosition = '';
+        desktop.style.backgroundRepeat = '';
+        const hasImage = includeImage && !!sanitizeWallpaperImage(config.wallpaperImage);
+        if (!hasImage) {
+            // Cancel an in-flight image load so it cannot paint over a
+            // per-desktop override (or a wallpaper that is no longer set).
+            wallpaperSeq++;
+            desktop.style.backgroundImage = '';
+            return false;
+        }
+        return applyImageWallpaper(desktop);
     }
 
     // Read another profile's theme WITHOUT activating it. Used by the
@@ -592,18 +609,12 @@ const SystemConfig = (() => {
 
         const wallpaperEl = document.getElementById('wallpaper') || document.getElementById('desktop');
         if (wallpaperEl) {
-            const wallpapers = isDark ? WALLPAPERS_DARK : WALLPAPERS_LIGHT;
-            // Gradient is always painted first: it is the plain-style
-            // result and the letterbox backdrop behind a custom image.
-            wallpaperEl.style.background = wallpapers[config.backgroundStyle] || wallpapers.gradient;
-            if (sanitizeWallpaperImage(config.wallpaperImage)) {
-                applyImageWallpaper(wallpaperEl);
-            } else {
+            if (!sanitizeWallpaperImage(config.wallpaperImage)) {
                 config.wallpaperImage = null;
-                wallpaperSeq++; // cancel any in-flight image load
                 dropActiveWallpaperURL();
-                clearWallpaperImageProps(wallpaperEl);
             }
+            // Paints the gradient first and layers the image on top.
+            applyWallpaperTo(wallpaperEl, config.backgroundStyle);
         }
 
         if (onConfigChange) onConfigChange(getAll());
@@ -854,7 +865,7 @@ const SystemConfig = (() => {
         isGlobalKey, setGlobal, setGlobals, loadGlobal,
         get CONFIG_PATH() { return configPath(); },
         syncToFilesystem,
-        setWallpaperImage, setWallpaperFit, applyImageWallpaper, wallpaperImageURL,
+        setWallpaperImage, setWallpaperFit, applyImageWallpaper, applyWallpaperTo, wallpaperImageURL,
         wallpaperGradient, readThemeFor, resolveWallpaperURL, setWallpaperImageProps,
         getNativeWidth, getNativeHeight, getResolutionOptions, getCurrentResolution
     };
