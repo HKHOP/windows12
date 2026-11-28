@@ -127,7 +127,6 @@ const Reddit = (() => {
         const votes = readJson(app, 'votes.json', {});
         let currentSub = 'all';
         let currentSort = 'hot';
-        let after = null;
         let currentItems = [];
         let view = 'feed';
 
@@ -153,7 +152,6 @@ const Reddit = (() => {
         function renderFeed() {
             if (!currentItems.length) { feed.innerHTML = `<div class='rd-empty'><strong>No posts here yet</strong>Try another community or sort.</div>`; return; }
             feed.innerHTML = currentItems.map(renderPost).join('');
-            if (after) { const more = document.createElement('button'); more.className = 'rd-more'; more.textContent = 'Load more posts'; more.addEventListener('click', () => load(currentSub, true)); feed.appendChild(more); }
         }
         function renderPost(p) {
             const d = p.data;
@@ -178,30 +176,51 @@ const Reddit = (() => {
                 </div>
             </article>`;
         }
-        async function load(sub = currentSub, append = false) {
+        const API = 'https://arctic-shift.photon-reddit.com/api';
+        const AGGREGATE = ['gaming', 'AskReddit', 'pics', 'worldnews', 'technology'];
+        async function fetchPosts(sub, limit = 50) {
+            const params = new URLSearchParams({ subreddit: sub, limit: String(limit), sort: 'desc' });
+            const r = await fetch(`${API}/posts/search?${params}`);
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            const data = await r.json();
+            return (data.data || []).filter(d => d && d.id && d.title && d.removed_by_category == null && !String(d.title).includes('Removed by moderator') && d.selftext !== '[removed]' && d.author !== '[deleted]');
+        }
+        function rankPosts(items) {
+            const now = Date.now() / 1000;
+            const ranked = items.map(d => {
+                const age = Math.max(1, now - Number(d.created_utc || 0)) / 3600;
+                const points = score(d), comments = Number(d.num_comments) || 0;
+                let weight = points / Math.pow(age + 2, 1.35);
+                if (currentSort === 'new') weight = Number(d.created_utc || 0);
+                else if (currentSort === 'top') weight = points;
+                else if (currentSort === 'rising') weight = (points + comments * 2) / Math.pow(age + 2, 0.8);
+                return { d, weight, pinned: d.stickied ? 1 : 0 };
+            });
+            ranked.sort((a, b) => b.pinned - a.pinned || b.weight - a.weight);
+            return ranked.map(x => ({ data: x.d }));
+        }
+        async function load(sub = currentSub) {
             currentSub = sub;
-            if (!append) { after = null; currentItems = []; view = 'feed'; }
+            currentItems = []; view = 'feed';
             current.textContent = `r/${sub}`;
             el.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === sub));
             if (!NetworkStatus.isOnline()) { NetworkStatus.showError('Reddit'); setStatus('You are offline. Reconnect to browse Reddit.', true); feed.innerHTML = ''; return; }
             setLoading();
             setStatus('Loading posts…');
             try {
-                const params = new URLSearchParams({ limit: '25', raw_json: '1' });
-                if (append && after) params.set('after', after);
-                const url = `https://www.reddit.com/r/${encodeURIComponent(sub)}/${currentSort}.json?${params}`;
-                const r = await fetch(url, { headers: { Accept: 'application/json' } });
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                const data = await r.json();
-                const children = ((data.data && data.data.children) || []).filter(c => c.kind === 't3');
-                after = (data.data && data.data.after) || null;
-                currentItems = append ? currentItems.concat(children) : children;
+                const subs = sub === 'all' || sub === 'popular' ? AGGREGATE : [sub];
+                const batches = await Promise.all(subs.map(s => fetchPosts(s, sub === 'all' || sub === 'popular' ? 24 : 60).catch(() => [])));
+                const seen = new Set();
+                const merged = [];
+                for (const batch of batches) for (const post of batch) { if (!seen.has(post.id)) { seen.add(post.id); merged.push(post); } }
+                currentItems = rankPosts(merged).slice(0, 60);
+                if (!currentItems.length) throw new Error('No posts are available right now.');
                 setStatus(`r/${sub} • ${currentItems.length} posts • ${currentSort}`);
                 renderFeed();
-                if (!append) el.querySelector('.rd-main').scrollTop = 0;
+                el.querySelector('.rd-main').scrollTop = 0;
             } catch (e) {
                 setStatus('Could not load Reddit. ' + (e && e.message ? e.message : ''), true);
-                if (!append) feed.innerHTML = `<div class='rd-empty'><strong>Nothing to show</strong>Check your connection and try again.</div>`;
+                feed.innerHTML = `<div class='rd-empty'><strong>Nothing to show</strong>Check your connection and try again.</div>`;
             }
         }
         async function openPost(p) {
@@ -210,27 +229,24 @@ const Reddit = (() => {
             view = 'post';
             setStatus(d.title);
             feed.innerHTML = `<div class='rd-loading'>${'<div class="rd-skel"></div>'.repeat(3)}</div>`;
+            let comments = [];
             try {
-                const r = await fetch(`https://www.reddit.com${d.permalink}.json?limit=50&raw_json=1`, { headers: { Accept: 'application/json' } });
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                const data = await r.json();
-                const full = (data[0] && data[0].data.children[0] && data[0].data.children[0].data) || d;
-                const list = (data[1] && data[1].data && data[1].data.children) || [];
-                const comments = list.filter(c => c.kind === 't1');
-                feed.innerHTML = `<button class='rd-back'>${icon('back')} Back to feed</button>
-                    <div class='rd-detail'><div class='rd-meta'><span class='rd-cicon' style='width:20px;height:20px;font-size:10px;background:${communityColor(full.subreddit)}'>${esc((full.subreddit || '?')[0])}</span><span class='rd-sub'>r/${esc(full.subreddit)}</span><span>•</span><span>Posted by u/${esc(full.author)}</span><span>${timeAgo(full.created_utc)}</span></div>
-                    <h1>${esc(full.title)}</h1>${full.link_flair_text ? `<span class='rd-flair'>${esc(full.link_flair_text)}</span>` : ''}
-                    ${full.selftext ? `<div class='rd-detail-body'>${esc(full.selftext)}</div>` : ''}
-                    ${postImage(full) ? `<div class='rd-detail-media'><img loading='lazy' src='${esc(postImage(full))}' alt=''></div>` : ''}
-                    <div class='rd-actions' style='margin-top:12px'><span>${fmt(score(full))} points</span><span>${fmt(full.num_comments)} comments</span><a href='https://www.reddit.com${esc(full.permalink)}' target='_blank' rel='noopener'>Open on Reddit ↗</a></div></div>
-                    <div class='rd-comments'>${comments.length ? comments.map(c => renderComment(c, 0)).join('') : `<div class='rd-empty'><strong>No comments yet</strong>Be the first to join the conversation.</div>`}</div>`;
-                const back = feed.querySelector('.rd-back');
-                back.addEventListener('click', () => { view = 'feed'; renderFeed(); setStatus(`r/${currentSub} • ${currentItems.length} posts • ${currentSort}`); });
-            } catch (e) {
-                setStatus('Could not load comments. ' + (e && e.message ? e.message : ''), true);
-                feed.innerHTML = `<button class='rd-back'>${icon('back')} Back</button><div class='rd-empty'><strong>Comments unavailable</strong>Try again in a moment.</div>`;
-                feed.querySelector('.rd-back').addEventListener('click', () => { view = 'feed'; renderFeed(); });
-            }
+                const r = await fetch(`${API}/comments/search?link_id=t3_${encodeURIComponent(d.id)}&limit=100&sort=desc`);
+                if (r.ok) {
+                    const data = await r.json();
+                    comments = (data.data || []).filter(c => c && c.body && c.body !== '[removed]' && c.body !== '[deleted]' && c.author !== '[deleted]')
+                        .sort((a, b) => Number(a.created_utc || 0) - Number(b.created_utc || 0));
+                }
+            } catch { /* the post is still readable without its comments */ }
+            feed.innerHTML = `<button class='rd-back'>${icon('back')} Back to feed</button>
+                <div class='rd-detail'><div class='rd-meta'><span class='rd-cicon' style='width:20px;height:20px;font-size:10px;background:${communityColor(d.subreddit)}'>${esc((d.subreddit || '?')[0])}</span><span class='rd-sub'>r/${esc(d.subreddit)}</span><span>•</span><span>Posted by u/${esc(d.author)}</span><span>${timeAgo(d.created_utc)}</span></div>
+                <h1>${esc(d.title)}</h1>${d.link_flair_text ? `<span class='rd-flair'>${esc(d.link_flair_text)}</span>` : ''}
+                ${d.selftext ? `<div class='rd-detail-body'>${esc(d.selftext)}</div>` : ''}
+                ${postImage(d) ? `<div class='rd-detail-media'><img loading='lazy' src='${esc(postImage(d))}' alt=''></div>` : ''}
+                <div class='rd-actions' style='margin-top:12px'><span>${fmt(score(d))} points</span><span>${fmt(d.num_comments)} comments</span><a href='https://www.reddit.com${esc(d.permalink)}' target='_blank' rel='noopener'>Open on Reddit ↗</a></div></div>
+                <div class='rd-comments'>${comments.length ? comments.map(c => renderComment({ data: c }, Math.min(4, Number(c.depth) || 0))).join('') : `<div class='rd-empty'><strong>No comments yet</strong>Be the first to join the conversation.</div>`}</div>`;
+            const back = feed.querySelector('.rd-back');
+            back.addEventListener('click', () => { view = 'feed'; renderFeed(); setStatus(`r/${currentSub} • ${currentItems.length} posts • ${currentSort}`); });
         }
         function renderComment(c, depth) {
             const d = c.data || {};
