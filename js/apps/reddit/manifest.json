@@ -3,7 +3,7 @@
   "id": "reddit",
   "uuid": "8fbe7002-8991-47a2-80a0-510cc92e4199",
   "name": "Reddit",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],
@@ -15,11 +15,11 @@
     "category": "Social",
     "rating": 4.7,
     "reviews": 1422,
-    "description": "Native Reddit client for Windows 12 (no iframe).",
+    "description": "Native Reddit client with a personal feed, community subscriptions and real ranked sorting (no iframe).",
     "features": [
-      "Native UI",
-      "No iframe wrapper",
-      "Open results in browser"
+      "Hot, rising, top and new feeds",
+      "Join communities and build a Home feed",
+      "Native UI with comments"
     ],
     "screenshots": [
       {
