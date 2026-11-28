@@ -4,6 +4,12 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.19.2] - 2026-11-27
+
+### Changed
+- **Your account, not a placeholder.** GitHub, GitLab, Google Maps, Stack Overflow, Reddit and Trello now show the signed-in profile's name and initial. Trello also assigns the seeded board and its comments to that profile instead of Ada. *(GitHub 1.2.1, GitLab 1.2.1, Google Maps 1.2.1, Stack Overflow 1.2.1, Reddit 1.2.2, Trello 1.2.1.)*
+- **Honest availability wording.** Feature messages no longer call the apps demos; unavailable actions now say they are not available in this build. The 3D Sandbox store description no longer uses "demo" either. *(Wikipedia 1.2.1, Google Translate 1.2.1, Hacker News 1.2.1, 3D Sandbox 1.0.1.)*
+
 ## [15.19.1] - 2026-11-27
 
 ### Fixed
