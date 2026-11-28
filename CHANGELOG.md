@@ -4,6 +4,15 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.19.3] - 2026-11-27
+
+### Added
+- **Reddit subscriptions.** Join and leave communities from a subreddit header, the sidebar or the new Explore directory; add any community by name. Joined communities persist and power a mixed **Home** feed. *(Reddit 1.3.0.)*
+
+### Changed
+- **Reddit ranking now follows Reddit's hot formula** — log-scaled score plus post age — instead of a simple recency divisor. Feeds pull a larger candidate pool, Rising is available again, and Top has Today, This week and This month ranges.
+- Reddit's Home, Popular and All feeds now share the same hot, new, top and rising sorting, with pinned posts kept at the top of community feeds.
+
 ## [15.19.2] - 2026-11-27
 
 ### Changed
