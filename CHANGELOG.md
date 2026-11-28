@@ -4,6 +4,13 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.20.0] - 2026-11-27
+
+### Added
+- **Five new native clients.** **Bluesky** (1.0.0) is a real AT Protocol reader: public What’s Hot discovery, full threads, profiles, people search, and optional app-password sign-in for the Following timeline, notifications, post search, composing, likes and reposts. **TVmaze** (1.0.0) adds daily US schedules with date and country controls, a latest-premieres grid, show search, detailed cast and episode pages, and a local watchlist.
+- **AniList** (1.0.0) brings trending, popular, top-rated and seasonal anime and manga charts, title search, character and relation data, recommendations, streaming links, and a local list with statuses and progress. **Open Library** (1.0.0) offers a subject browser, paged book search, author pages, work details with covers and descriptions, Internet Archive read links, and a persisted reading shelf.
+- **Internet Archive** (1.0.0) searches audio, video, texts and images, plays audio and video in the window, shows item metadata and file lists, and pages through popular results. All five apps ship as store packages with their own icons and take their place in the Store catalog.
+
 ## [15.19.3] - 2026-11-27
 
 ### Added
