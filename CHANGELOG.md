@@ -4,6 +4,11 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.19.1] - 2026-11-27
+
+### Fixed
+- **Reddit loads again.** reddit.com's JSON endpoints send no CORS headers, so the browser blocked every feed and comments request. The client now uses the CORS-enabled Arctic Shift Reddit archive for posts and comments, builds r/all from a merged set of popular communities, and ranks hot, new, top and rising locally. *(Reddit 1.2.1.)*
+
 ## [15.19.0] - 2026-11-27
 
 ### Changed
