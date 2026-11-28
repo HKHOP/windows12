@@ -3,7 +3,7 @@
     "id": "engine3d",
     "uuid": "8c671a5d-e112-4fb9-a80d-96b26cb6b2f7",
     "name": "3D Sandbox",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "distribution": "store",
     "entry": "main.js",
     "associations": [],
@@ -18,7 +18,7 @@
             "Built on the SDK Engine3D WebGL engine",
             "Real-time shadows, fog and gradient sky",
             "Orbit and first-person fly cameras",
-            "Raycast picking and instancing demo",
+            "Raycast picking and instanced rendering",
             "Scene save/load to the virtual file system"
         ],
         "screenshots": [

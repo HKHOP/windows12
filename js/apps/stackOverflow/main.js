@@ -1,6 +1,7 @@
 // Stack Overflow — native question browser with search, tags, users, saved posts and answers.
 import { createApp } from '../../sdk/index.js';
 import NetworkStatus from '../../modules/networkStatus.js';
+import Users from '../../modules/users.js';
 
 const StackOverflow = (() => {
     const API = 'https://api.stackexchange.com/2.3';
@@ -38,11 +39,14 @@ const StackOverflow = (() => {
     `;
     function launch() {
         const app = createApp({ id: 'stackOverflow', name: 'Stack Overflow' });
+        const account = (Users.getCurrent && Users.getCurrent()) || {};
+        const accountName = String(account.name || 'User');
+        const userInitial = accountName.trim().charAt(0).toUpperCase() || 'U';
         const win = app.window.create({
             title: 'Stack Overflow', icon: app.icon(), width: 1160, height: 760, minWidth: 580, minHeight: 440,
             content: `<div class='so'>
                 <style>${CSS}</style>
-                <header class='so-top'><button class='so-brand'>${ICON.logo}<b>stack<span>overflow</span></b></button><nav><button>About</button><button>Products</button><button>For Teams</button></nav><div class='so-search'>${ICON.search}<input class='so-q' placeholder='Search…' aria-label='Search Stack Overflow'></div><button class='so-avatar' title='Ada Lovelace'>A</button></header>
+                <header class='so-top'><button class='so-brand'>${ICON.logo}<b>stack<span>overflow</span></b></button><nav><button>About</button><button>Products</button><button>For Teams</button></nav><div class='so-search'>${ICON.search}<input class='so-q' placeholder='Search…' aria-label='Search Stack Overflow'></div><button class='so-avatar' title='${esc(accountName)}'>${esc(userInitial)}</button></header>
                 <div class='so-body'><aside class='so-side'><button data-side='home' class='on'>${ICON.home}<span>Home</span></button><button data-side='questions'>${ICON.question}<span>Questions</span></button><button data-side='tags'>${ICON.tag}<span>Tags</span></button><button data-side='users'>${ICON.user}<span>Users</span></button><button data-side='saves'>${ICON.bookmark}<span>Saves</span></button><div class='so-side-title'>Popular tags</div><div class='so-side-tags'></div></aside>
                 <main class='so-main'><div class='so-content'></div></main></div>
             </div>`
@@ -167,8 +171,8 @@ const StackOverflow = (() => {
             if (e.target.closest('[data-clear-tag]')) { search.value = ''; loadQuestions('activity', ''); return; }
             const side = e.target.closest('[data-side]'); if (side) { const v = side.dataset.side; if (v === 'questions') loadQuestions(sort, tag); else if (v === 'tags') loadTags(); else if (v === 'users') loadUsers(); else if (v === 'saves') loadSaved(); else loadQuestions('activity', ''); return; }
             if (e.target.closest('.so-brand')) { search.value = ''; loadQuestions('activity', ''); return; }
-            if (e.target.closest('.so-ask')) { app.notify.info('Stack Overflow', 'Sign in to ask a question.'); return; }
-            if (e.target.closest('.so-post-answer')) { app.notify.info('Stack Overflow', 'Sign in to post an answer.'); return; }
+            if (e.target.closest('.so-ask')) { app.notify.info('Stack Overflow', 'Asking questions is not available in this build.'); return; }
+            if (e.target.closest('.so-post-answer')) { app.notify.info('Stack Overflow', 'Posting answers is not available in this build.'); return; }
             if (e.target.closest('.so-back')) { if (mode === 'saves') loadSaved(); else loadQuestions(sort, tag); return; }
             if (e.target.closest('[data-save]')) {
                 const b = e.target.closest('[data-save]'); const id = String(b.dataset.save);

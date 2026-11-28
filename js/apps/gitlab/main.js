@@ -1,6 +1,7 @@
 // GitLab — native project explorer with search, project pages and README rendering.
 import { createApp } from '../../sdk/index.js';
 import NetworkStatus from '../../modules/networkStatus.js';
+import Users from '../../modules/users.js';
 
 const GitLab = (() => {
     const API = 'https://gitlab.com/api/v4';
@@ -40,11 +41,14 @@ const GitLab = (() => {
     `;
     function launch() {
         const app = createApp({ id: 'gitlab', name: 'GitLab' });
+        const account = (Users.getCurrent && Users.getCurrent()) || {};
+        const accountName = String(account.name || 'User');
+        const userInitial = accountName.trim().charAt(0).toUpperCase() || 'U';
         const win = app.window.create({
             title: 'GitLab', icon: app.icon(), width: 1120, height: 740, minWidth: 580, minHeight: 440,
             content: `<div class='gl'>
                 <style>${CSS}</style>
-                <header class='gl-top'><button class='gl-brand'>${FOX}<span>GitLab</span></button><div class='gl-search'>${ICON.search}<input class='gl-q' placeholder='Search GitLab' aria-label='Search GitLab'></div><nav><button data-nav='explore'>Explore</button><button data-nav='projects'>Projects</button><button data-nav='groups'>Groups</button></nav><button class='gl-user' title='Ada Lovelace'>A</button></header>
+                <header class='gl-top'><button class='gl-brand'>${FOX}<span>GitLab</span></button><div class='gl-search'>${ICON.search}<input class='gl-q' placeholder='Search GitLab' aria-label='Search GitLab'></div><nav><button data-nav='explore'>Explore</button><button data-nav='projects'>Projects</button><button data-nav='groups'>Groups</button></nav><button class='gl-user' title='${esc(accountName)}'>${esc(userInitial)}</button></header>
                 <div class='gl-body'>
                     <aside class='gl-side'>
                         <div class='gl-side-title'>Your work</div><button data-side='projects'>${ICON.project}<span>Projects</span></button><button data-side='groups'>${ICON.group}<span>Groups</span></button><button data-side='activity'>${ICON.home}<span>Activity</span></button><button data-side='milestones'>${ICON.project}<span>Milestones</span></button><button data-side='snippets'>${ICON.project}<span>Snippets</span></button>
@@ -149,8 +153,8 @@ const GitLab = (() => {
             const side = e.target.closest('[data-side]'); if (side) { if (side.dataset.side === 'explore') loadExplore(); else query.focus(); return; }
             const nav = e.target.closest('[data-nav]'); if (nav) { query.focus(); return; }
             if (e.target.closest('.gl-brand')) { loadExplore(); return; }
-            if (e.target.closest('.gl-user')) { app.notify.info('GitLab', 'You are browsing as Ada Lovelace in this demo.'); return; }
-            if (e.target.closest('.gl-new')) { app.notify.info('GitLab', 'Sign in to create a project.'); return; }
+            if (e.target.closest('.gl-user')) { app.notify.info('GitLab', `You are signed in as ${accountName}.`); return; }
+            if (e.target.closest('.gl-new')) { app.notify.info('GitLab', 'Creating projects is not available in this build.'); return; }
             if (e.target.closest('[data-action=star]')) {
                 const b = e.target.closest('[data-action=star]'); if (!currentProject) return;
                 const id = String(currentProject.id);

@@ -1,6 +1,7 @@
 // GitHub — native repository explorer with search, profiles, README and star actions.
 import { createApp } from '../../sdk/index.js';
 import NetworkStatus from '../../modules/networkStatus.js';
+import Users from '../../modules/users.js';
 
 const GitHub = (() => {
     const API = 'https://api.github.com';
@@ -43,6 +44,10 @@ const GitHub = (() => {
     `;
     function launch() {
         const app = createApp({ id: 'github', name: 'GitHub' });
+        const account = (Users.getCurrent && Users.getCurrent()) || {};
+        const accountName = String(account.name || 'User');
+        const accountHandle = accountName.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'user';
+        const userInitial = accountName.trim().charAt(0).toUpperCase() || 'U';
         const win = app.window.create({
             title: 'GitHub', icon: app.icon(), width: 1160, height: 760, minWidth: 600, minHeight: 460,
             content: `<div class='gh'>
@@ -51,11 +56,11 @@ const GitHub = (() => {
                     <button class='gh-brand' title='GitHub home'><span class='gh-mark'>${ICON.mark}</span><span>GitHub</span></button>
                     <div class='gh-search'><input class='gh-q' placeholder='Search or jump to…' aria-label='Search GitHub'><span class='gh-kbd'>/</span></div>
                     <nav><button data-nav='pr'>Pull requests</button><button data-nav='issues'>Issues</button><button data-nav='marketplace'>Marketplace</button><button data-nav='explore'>Explore</button></nav>
-                    <button class='gh-avatar' title='Your profile'>A</button>
+                    <button class='gh-avatar' title='${esc(accountName)} (${esc(accountHandle)})'>${esc(userInitial)}</button>
                 </header>
                 <div class='gh-body'>
                     <aside class='gh-side'>
-                        <div class='gh-user'><span class='fallback'>A</span><div><b>Ada Lovelace</b><span>@ada</span></div></div>
+                        <div class='gh-user'><span class='fallback'>${esc(userInitial)}</span><div><b>${esc(accountName)}</b><span>@${esc(accountHandle)}</span></div></div>
                         <nav><button data-side='home'>${ICON.home}<span>Home</span></button><button data-side='issues'>${ICON.issue}<span>Issues</span></button><button data-side='pr'>${ICON.pr}<span>Pull requests</span></button><button data-side='explore'>${ICON.search}<span>Explore</span></button></nav>
                         <div class='gh-side-title'><span>Your repositories</span><button>+</button></div><div class='gh-side-repos'></div>
                         <div class='gh-side-title'><span>Pinned</span></div><div class='gh-side-pinned'></div>
@@ -172,8 +177,8 @@ const GitHub = (() => {
             const topNav = e.target.closest('[data-nav]'); if (topNav) { query.focus(); query.placeholder = topNav.dataset.nav === 'pr' ? 'Search pull requests…' : topNav.dataset.nav === 'issues' ? 'Search issues…' : 'Search or jump to…'; return; }
             const tab = e.target.closest('[data-tab]'); if (tab) { setTab(tab.dataset.tab); return; }
             if (e.target.closest('.gh-brand')) { loadHome(); return; }
-            if (e.target.closest('.gh-avatar')) { app.notify.info('GitHub', 'You are browsing as Ada Lovelace in this demo.'); return; }
-            if (e.target.closest('.gh-new')) { app.notify.info('GitHub', 'Sign in to create a repository.'); return; }
+            if (e.target.closest('.gh-avatar')) { app.notify.info('GitHub', `You are signed in as ${accountName}.`); return; }
+            if (e.target.closest('.gh-new')) { app.notify.info('GitHub', 'Creating repositories is not available in this build.'); return; }
             if (e.target.closest('[data-action=star]')) {
                 const b = e.target.closest('[data-action=star]'); if (!currentRepo) return;
                 const full = currentRepo.full_name;

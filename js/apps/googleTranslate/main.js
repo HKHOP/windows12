@@ -159,8 +159,8 @@ const GoogleTranslate = (() => {
             const entry = e.target.closest('[data-entry]'); if (entry) { const items = tab === 'history' ? history : saved; restore(items[Number(entry.dataset.entry)]); }
         });
         [fromSel, toSel].forEach(sel => sel.addEventListener('change', () => { if (source.value.trim()) runTranslate(); }));
-        el.querySelector('.gt-signin').addEventListener('click', () => app.notify.info('Google Translate', 'Sign in is unavailable in this demo.'));
-        el.querySelector('.gt-apps').addEventListener('click', () => app.notify.info('Google Translate', 'Google apps are unavailable in this demo.'));
+        el.querySelector('.gt-signin').addEventListener('click', () => app.notify.info('Google Translate', 'Sign-in is not available in this build.'));
+        el.querySelector('.gt-apps').addEventListener('click', () => app.notify.info('Google Translate', 'Google apps are not available in this build.'));
         const onClosed = (e) => { if (e.detail && e.detail.id === win.id) { clearTimeout(autoTimer); requestToken++; if ('speechSynthesis' in window) speechSynthesis.cancel(); } };
         window.addEventListener('window-closed', onClosed);
         fromSel.value = 'en'; toSel.value = 'es'; renderLower(); updateSave();

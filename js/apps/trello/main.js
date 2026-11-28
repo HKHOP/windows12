@@ -1,5 +1,6 @@
 // Trello — native board with drag-and-drop cards, labels, checklists and card details.
 import { createApp } from '../../sdk/index.js';
+import Users from '../../modules/users.js';
 
 const Trello = (() => {
     const LABELS = {
@@ -65,10 +66,25 @@ const Trello = (() => {
         return seed();
     }
     function save(app, board) { try { app.files.write('board.json', JSON.stringify(board)); } catch { /* storage unavailable */ } }
+    function adoptOwner(board, name) {
+        let changed = false;
+        for (const list of board.lists || []) for (const card of list.cards || []) {
+            const members = (card.members || []).map(m => m === 'Ada' ? name : m);
+            if (members.some((m, i) => m !== card.members[i])) { card.members = members; changed = true; }
+            const comments = (card.comments || []).map(c => c.by === 'Ada' ? { ...c, by: name } : c);
+            if (comments.some((c, i) => c.by !== (card.comments[i] || {}).by)) { card.comments = comments; changed = true; }
+        }
+        return changed;
+    }
 
     function launch() {
         const app = createApp({ id: 'trello', name: 'Trello' });
+        const account = (Users.getCurrent && Users.getCurrent()) || {};
+        const accountName = String(account.name || 'User');
+        const userInitial = accountName.trim().charAt(0).toUpperCase() || 'U';
+        MEMBERS[0].name = accountName;
         const board = load(app);
+        if (adoptOwner(board, accountName)) save(app, board);
         const win = app.window.create({
             title: 'Trello', icon: app.icon(), width: 1180, height: 760, minWidth: 620, minHeight: 460,
             content: `<div class='tr'>
@@ -112,12 +128,12 @@ const Trello = (() => {
                     <span class='tr-word'>Trello</span>
                     <button>Boards</button><button>Templates</button>
                     <div class='tr-search'><svg viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='2'><circle cx='11' cy='11' r='7'/><path d='M21 21l-4.3-4.3'/></svg><input class='tr-filter' placeholder='Search cards'></div>
-                    <button class='tr-create'>Create</button><button class='tr-avatar'>A</button>
+                    <button class='tr-create'>Create</button><button class='tr-avatar' title='${esc(accountName)}'>${esc(userInitial)}</button>
                 </header>
                 <div class='tr-board'>
                     <div class='tr-board-head'>
                         <div><div class='tr-title-row'><h1 class='tr-title' contenteditable='true' spellcheck='false'>${esc(board.title)}</h1><button class='tr-star' title='Star board'>${board.starred ? '★' : '☆'}</button></div>
-                        <div class='tr-head-meta'><button>Board</button><span>◉ Visible to Workspace</span><span class='tr-members'>${MEMBERS.map(m => `<span class='tr-mini-avatar' style='background:${m.color}'>${m.name[0]}</span>`).join('')}</span></div></div>
+                        <div class='tr-head-meta'><button>Board</button><span>◉ Visible to Workspace</span><span class='tr-members'>${MEMBERS.map(m => `<span class='tr-mini-avatar' title='${esc(m.name)}' style='background:${m.color}'>${esc(m.name[0])}</span>`).join('')}</span></div></div>
                         <div class='tr-head-actions'><button class='tr-share'>Share</button><button class='tr-filter-btn'>Filter</button><button>⚙</button></div>
                     </div>
                     <div class='tr-lists'></div>
@@ -216,7 +232,7 @@ const Trello = (() => {
                 <div><label>Description</label><textarea class='tr-detail-desc' placeholder='Add a more detailed description…'>${esc(draft.desc)}</textarea></div>
                 <div><label>Labels</label><div class='tr-label-picker'>${Object.entries(LABELS).map(([key, l]) => `<button class='tr-label-option ${draft.labels.includes(key) ? 'on' : ''}' data-label='${key}' style='background:${l.color}'>${l.name}</button>`).join('')}</div></div>
                 <div><label>Due date</label><input type='date' class='tr-detail-due' value='${esc(draft.due)}'></div>
-                <div><label>Members</label><div class='tr-label-picker'>${MEMBERS.map(m => `<button class='tr-label-option ${draft.members.includes(m.name) ? 'on' : ''}' data-member='${m.name}' style='background:${m.color}'>${m.name}</button>`).join('')}</div></div>
+                <div><label>Members</label><div class='tr-label-picker'>${MEMBERS.map(m => `<button class='tr-label-option ${draft.members.includes(m.name) ? 'on' : ''}' data-member='${esc(m.name)}' style='background:${m.color}'>${esc(m.name)}</button>`).join('')}</div></div>
                 <div><label>Checklist</label>${draft.checklist.length ? draft.checklist.map((item, i) => `<label class='tr-check'><input type='checkbox' data-check='${i}' ${item.done ? 'checked' : ''}><span class='${item.done ? 'done' : ''}'>${esc(item.text)}</span></label>`).join('') : `<div style='color:#5e6c84;font-size:12px'>No checklist items.</div>`}<div class='tr-comment-input' style='margin-top:6px'><input class='tr-new-check' placeholder='Add checklist item…'><button class='tr-add-check'>Add</button></div></div>
                 <div><label>Comments</label><div class='tr-comments'>${draft.comments.map(c => `<div class='tr-comment'><span class='tr-mini-avatar' style='background:${(MEMBERS.find(m => m.name === c.by) || MEMBERS[0]).color}'>${esc((c.by || '?')[0])}</span><div><b>${esc(c.by)}</b><p>${esc(c.text)}</p></div></div>`).join('') || `<div style='color:#5e6c84;font-size:12px'>No comments yet.</div>`}</div><div class='tr-comment-input' style='margin-top:8px'><input class='tr-new-comment' placeholder='Write a comment…'><button class='tr-add-comment'>Send</button></div></div>
                 <div class='tr-detail-actions'><button class='tr-save'>Save</button><button class='danger tr-delete'>Delete card</button><button class='plain tr-close2'>Close</button></div>
@@ -229,7 +245,7 @@ const Trello = (() => {
             detail.querySelectorAll('[data-check]').forEach(b => b.addEventListener('change', () => { draft.checklist[Number(b.dataset.check)].done = b.checked; b.nextElementSibling.classList.toggle('done', b.checked); }));
             detail.querySelector('.tr-add-check').addEventListener('click', () => { const input = detail.querySelector('.tr-new-check'); const text = input.value.trim(); if (text) { draft.checklist.push({ text, done: false }); openDetailDraft(); } });
             detail.querySelector('.tr-new-check').addEventListener('keydown', e => { if (e.key === 'Enter') detail.querySelector('.tr-add-check').click(); });
-            detail.querySelector('.tr-add-comment').addEventListener('click', () => { const input = detail.querySelector('.tr-new-comment'); const text = input.value.trim(); if (text) { draft.comments.push({ by: 'Ada', text }); openDetailDraft(); } });
+            detail.querySelector('.tr-add-comment').addEventListener('click', () => { const input = detail.querySelector('.tr-new-comment'); const text = input.value.trim(); if (text) { draft.comments.push({ by: accountName, text }); openDetailDraft(); } });
             detail.querySelector('.tr-new-comment').addEventListener('keydown', e => { if (e.key === 'Enter') detail.querySelector('.tr-add-comment').click(); });
             detail.querySelector('.tr-save').addEventListener('click', () => { commitDetail(); });
             detail.querySelector('.tr-delete').addEventListener('click', () => { const f = findCard(activeCard); if (f) { f.list.cards = f.list.cards.filter(c => c.id !== activeCard); } detail.classList.remove('open'); activeCard = null; draft = null; save(app, board); render(); app.notify.info('Trello', 'Card deleted.'); });
@@ -259,7 +275,7 @@ const Trello = (() => {
             if (e.target.closest('.tr-create')) { openComposer(board.lists[0] && board.lists[0].id); return; }
             if (e.target.closest('.tr-filter-btn')) { filter.focus(); return; }
             if (e.target.closest('.tr-star')) { board.starred = !board.starred; save(app, board); e.target.closest('.tr-star').textContent = board.starred ? '★' : '☆'; return; }
-            if (e.target.closest('.tr-share')) { app.notify.info('Trello', 'Board link copied is unavailable in this offline demo.'); return; }
+            if (e.target.closest('.tr-share')) { app.notify.info('Trello', 'Board links are not available in this build.'); return; }
         });
         el.addEventListener('dragstart', (e) => { const card = e.target.closest('.tr-card'); if (!card) return; dragCard = card.dataset.card; card.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragCard); });
         el.addEventListener('dragend', (e) => { const card = e.target.closest('.tr-card'); if (card) card.classList.remove('dragging'); dragCard = null; el.querySelectorAll('.tr-list.drag-over').forEach(x => x.classList.remove('drag-over')); });

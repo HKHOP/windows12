@@ -1,6 +1,7 @@
 // Reddit — native desktop web client.
 import { createApp } from '../../sdk/index.js';
 import NetworkStatus from '../../modules/networkStatus.js';
+import Users from '../../modules/users.js';
 
 const Reddit = (() => {
     const COMMUNITIES = [
@@ -83,6 +84,10 @@ const Reddit = (() => {
     `;
     function launch() {
         const app = createApp({ id: 'reddit', name: 'Reddit' });
+        const account = (Users.getCurrent && Users.getCurrent()) || {};
+        const accountName = String(account.name || 'User');
+        const accountHandle = accountName.toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'user';
+        const userInitial = accountName.trim().charAt(0).toUpperCase() || 'U';
         const win = app.window.create({
             title: 'Reddit', icon: app.icon(), width: 1120, height: 740, minWidth: 560, minHeight: 420,
             content: `<div class='rd'>
@@ -90,7 +95,7 @@ const Reddit = (() => {
                 <header class='rd-top'>
                     <button class='rd-brand' title='Reddit home'><span class='rd-logo'><svg viewBox='0 0 24 24' fill='#fff'><circle cx='7' cy='13' r='2.1'/><circle cx='17' cy='13' r='2.1'/><path d='M6 10c1.5-1.3 3.2-2 5-2.1l.7-3 3.1.7' fill='none' stroke='#fff' stroke-width='1.7' stroke-linecap='round'/><path d='M7 17c1.4 1.3 3.1 2 5 2s3.6-.7 5-2' fill='none' stroke='#fff' stroke-width='1.7' stroke-linecap='round'/><circle cx='18.7' cy='9.7' r='1.1'/><circle cx='5.3' cy='9.7' r='1.1'/></svg></span><span>reddit</span></button>
                     <div class='rd-search'>${icon('search')}<input class='rd-q' placeholder='Search Reddit' aria-label='Search Reddit'><span class='rd-kbd'>/</span></div>
-                    <div class='rd-top-actions'><button class='rd-ghost'>Get App</button><button class='rd-avatar' title='u/you'>u</button></div>
+                    <div class='rd-top-actions'><button class='rd-ghost'>Get App</button><button class='rd-avatar' title='u/${esc(accountHandle)}'>${esc(userInitial)}</button></div>
                 </header>
                 <div class='rd-body'>
                     <aside class='rd-nav'>
@@ -106,7 +111,7 @@ const Reddit = (() => {
                     </aside>
                     <main class='rd-main'>
                         <div class='rd-feed-head'><div class='rd-feed-title'><span class='rd-dot'></span><span class='rd-current'>r/all</span></div><div class='rd-sort'>${SORTS.map(s => `<button data-sort='${s}' class='${s === 'hot' ? 'on' : ''}'>${s[0].toUpperCase() + s.slice(1)}</button>`).join('')}</div></div>
-                        <div class='rd-compose'><div class='rd-avatar'>u</div><input class='rd-compose-input' placeholder='Create Post'><button class='rd-compose-btn'>Post</button></div>
+                        <div class='rd-compose'><div class='rd-avatar'>${esc(userInitial)}</div><input class='rd-compose-input' placeholder='Create Post'><button class='rd-compose-btn'>Post</button></div>
                         <div class='rd-status'></div>
                         <div class='rd-feed'></div>
                     </main>
@@ -300,7 +305,7 @@ const Reddit = (() => {
         el.querySelector('.rd-q').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') { const value = input.value.trim().replace(/^r\//i, ''); if (value) load(value); }
         });
-        const compose = () => { const box = el.querySelector('.rd-compose-input'); if (box.value.trim()) { app.notify.info('Reddit', 'Sign in to create a post in this demo client.'); box.value = ''; } else { box.focus(); } };
+        const compose = () => { const box = el.querySelector('.rd-compose-input'); if (box.value.trim()) { app.notify.info('Reddit', 'Creating posts is not available in this build yet.'); } else { box.focus(); } };
         el.querySelector('.rd-compose-btn').addEventListener('click', compose);
         el.querySelector('.rd-compose-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') compose(); });
         el.querySelector('.rd-plus').addEventListener('click', () => input.focus());

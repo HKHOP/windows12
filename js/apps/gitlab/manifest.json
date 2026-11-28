@@ -3,7 +3,7 @@
   "id": "gitlab",
   "uuid": "bd3fcc54-3cc9-4b8c-8762-22b7a5f3a2c5",
   "name": "GitLab",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],

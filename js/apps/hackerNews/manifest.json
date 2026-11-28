@@ -3,7 +3,7 @@
   "id": "hackerNews",
   "uuid": "4583925f-8854-4e96-9a5a-837928517ac1",
   "name": "Hacker News",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],

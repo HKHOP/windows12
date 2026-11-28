@@ -63,7 +63,7 @@ const HackerNews = (() => {
         }
         async function loadFeed(next) {
             feed = next || feed;
-            if (feed === 'submit') { app.notify.info('Hacker News', 'Sign in to submit a story.'); return; }
+            if (feed === 'submit') { app.notify.info('Hacker News', 'Submitting stories is not available in this build.'); return; }
             if (feed === 'comments') return loadCommentsPage();
             if (!NetworkStatus.isOnline()) return error(new Error('You are offline'));
             loading();
@@ -122,14 +122,14 @@ const HackerNews = (() => {
         }
 
         el.addEventListener('click', (e) => {
-            const feedBtn = e.target.closest('[data-feed]'); if (feedBtn) { if (feedBtn.dataset.feed === 'submit') { app.notify.info('Hacker News', 'Sign in to submit a story.'); return; } loadFeed(feedBtn.dataset.feed); return; }
+            const feedBtn = e.target.closest('[data-feed]'); if (feedBtn) { if (feedBtn.dataset.feed === 'submit') { app.notify.info('Hacker News', 'Submitting stories is not available in this build.'); return; } loadFeed(feedBtn.dataset.feed); return; }
             const story = e.target.closest('[data-story]'); if (story) { e.preventDefault(); openStory(story.dataset.story); return; }
             if (e.target.closest('.hn-more:not(.hn-back)')) { more(); return; }
             if (e.target.closest('.hn-back')) { loadFeed(feed === 'comments' ? 'top' : feed); return; }
-            if (e.target.closest('.hn-login')) { app.notify.info('Hacker News', 'Login is unavailable in this demo.'); return; }
-            if (e.target.closest('.hn-vote')) { app.notify.info('Hacker News', 'Sign in to vote.'); return; }
+            if (e.target.closest('.hn-login')) { app.notify.info('Hacker News', 'Login is not available in this build.'); return; }
+            if (e.target.closest('.hn-vote')) { app.notify.info('Hacker News', 'Voting is not available in this build.'); return; }
             const collapse = e.target.closest('[data-collapse]'); if (collapse) { const wrap = collapse.closest('.hn-comment'); const kids = wrap && wrap.querySelector(':scope > .hn-kids'); if (kids) kids.classList.toggle('hidden'); collapse.textContent = kids && kids.classList.contains('hidden') ? '[+]' : '[−]'; return; }
-            const reply = e.target.closest('[data-reply]'); if (reply) { app.notify.info('Hacker News', 'Sign in to reply.'); return; }
+            const reply = e.target.closest('[data-reply]'); if (reply) { app.notify.info('Hacker News', 'Replying is not available in this build.'); return; }
             if (e.target.closest('[data-fetch]')) { loadFeed(e.target.dataset.fetch); return; }
         });
         loadFeed('top');

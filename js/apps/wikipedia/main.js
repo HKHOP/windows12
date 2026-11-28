@@ -140,9 +140,9 @@ const Wikipedia = (() => {
             if (e.target.closest('[data-search]')) { query.focus(); return; }
             if (e.target.closest('.wp-brand')) { loadHome(); return; }
             if (e.target.closest('.wp-go')) { search(query.value); return; }
-            if (e.target.closest('.wp-lang')) { app.notify.info('Wikipedia', 'This demo reads the English Wikipedia.'); return; }
+            if (e.target.closest('.wp-lang')) { app.notify.info('Wikipedia', 'Only English Wikipedia is available in this build.'); return; }
             if (e.target.closest('.wp-donate')) { app.notify.info('Wikipedia', 'Donations are handled on wikipedia.org.'); return; }
-            if (e.target.closest('.wp-create') || e.target.closest('.wp-login')) { app.notify.info('Wikipedia', 'Sign in to edit on wikipedia.org.'); return; }
+            if (e.target.closest('.wp-create') || e.target.closest('.wp-login')) { app.notify.info('Wikipedia', 'Editing is not available in this build.'); return; }
         });
         query.addEventListener('keydown', (e) => { if (e.key === 'Enter') search(query.value); });
         const onKey = (e) => { if (e.key === '/' && document.activeElement !== query && win.element.offsetParent !== null) { e.preventDefault(); query.focus(); } };

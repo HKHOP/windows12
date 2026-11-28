@@ -1,6 +1,7 @@
 // Google Maps — interactive OpenStreetMap canvas with place search and reverse geocoding.
 import { createApp } from '../../sdk/index.js';
 import NetworkStatus from '../../modules/networkStatus.js';
+import Users from '../../modules/users.js';
 
 const GoogleMaps = (() => {
     const TILE = 256;
@@ -27,13 +28,16 @@ const GoogleMaps = (() => {
     `;
     function launch() {
         const app = createApp({ id: 'googleMaps', name: 'Google Maps' });
+        const account = (Users.getCurrent && Users.getCurrent()) || {};
+        const accountName = String(account.name || 'User');
+        const userInitial = accountName.trim().charAt(0).toUpperCase() || 'U';
         const win = app.window.create({
             title: 'Google Maps', icon: app.icon(), width: 1180, height: 760, minWidth: 620, minHeight: 480,
             content: `<div class='gm'>
                 <style>${CSS}</style>
                 <header class='gm-top'><button class='gm-brand'><svg class='gm-pin-icon' viewBox='0 0 24 24'><path d='M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z' fill='#ea4335'/><path d='M12 5.8A3.2 3.2 0 1 0 12 12.2 3.2 3.2 0 0 0 12 5.8z' fill='#fff'/></svg><b><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span> Maps</b></button>
                     <div class='gm-search'><input class='gm-q' placeholder='Search Google Maps' aria-label='Search Google Maps'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='11' cy='11' r='7'/><path d='M21 21l-4.3-4.3'/></svg></div>
-                    <div class='gm-top-actions'><button class='gm-dir'>◈ <span class='gm-dir-label'>Directions</span></button><button class='gm-avatar'>A</button></div>
+                    <div class='gm-top-actions'><button class='gm-dir'>◈ <span class='gm-dir-label'>Directions</span></button><button class='gm-avatar' title='${esc(accountName)}'>${esc(userInitial)}</button></div>
                 </header>
                 <div class='gm-body'><aside class='gm-panel'></aside><div class='gm-map' tabindex='0'>
                     <div class='gm-layer'><div class='gm-tiles'></div></div>
@@ -201,9 +205,9 @@ const GoogleMaps = (() => {
             if (e.target.closest('.gm-in')) { zoom = clamp(zoom + 1, MIN_Z, MAX_Z); renderMap(); return; }
             if (e.target.closest('.gm-out')) { zoom = clamp(zoom - 1, MIN_Z, MAX_Z); renderMap(); return; }
             if (e.target.closest('.gm-locate')) { locate(); return; }
-            if (e.target.closest('.gm-directions')) { app.notify.info('Google Maps', 'Directions are unavailable in this demo.'); return; }
-            if (e.target.closest('.gm-dir')) { app.notify.info('Google Maps', 'Directions are unavailable in this demo.'); return; }
-            if (e.target.closest('.gm-avatar')) { app.notify.info('Google Maps', 'You are browsing as Ada Lovelace.'); return; }
+            if (e.target.closest('.gm-directions')) { app.notify.info('Google Maps', 'Directions are unavailable in this build.'); return; }
+            if (e.target.closest('.gm-dir')) { app.notify.info('Google Maps', 'Directions are unavailable in this build.'); return; }
+            if (e.target.closest('.gm-avatar')) { app.notify.info('Google Maps', `You are signed in as ${accountName}.`); return; }
             if (e.target.closest('.gm-brand')) { marker = null; setView(25, 5, 2); explorePanel(); return; }
         });
         query.addEventListener('keydown', (e) => { if (e.key === 'Enter') search(query.value); });
