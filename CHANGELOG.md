@@ -4,6 +4,11 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.20.1] - 2026-11-28
+
+### Added
+- **TVmaze now tracks what’s next.** The watchlist fetches each saved show’s next episode, shows its season/episode code and air date, and sorts upcoming shows first. Results are cached for ten minutes, with limited concurrency so large watchlists stay responsive. *(TVmaze 1.1.0.)*
+
 ## [15.20.0] - 2026-11-27
 
 ### Added
