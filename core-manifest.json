@@ -1,5 +1,5 @@
 {
-  "version": "15.20.1",
+  "version": "15.21.0",
   "css": [
     "css/browser.css",
     "css/clipboard.css",
@@ -223,7 +223,7 @@
     "css/virtualKeyboard.css": 4666,
     "css/windows.css": 3822,
     "js/apps/appStore/assets/icon.svg": 277,
-    "js/apps/appStore/main.js": 56441,
+    "js/apps/appStore/main.js": 62105,
     "js/apps/appStore/manifest.json": 237,
     "js/apps/browser/assets/icon.svg": 396,
     "js/apps/browser/main.js": 50459,

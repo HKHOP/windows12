@@ -4,6 +4,14 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.21.0] - 2026-11-29
+
+### Added
+- **Store app-type filters.** Apps and Gaming now have Native and Iframe/web filters, plus rating, review-count and name sorting. Home also has a Native apps row, and New & noteworthy starts with Bluesky, TVmaze, AniList, Open Library and Internet Archive. *(Microsoft Store 1.5.0.)*
+
+### Changed
+- **The Store filter bar is compact.** The long row of category chips is now a Category menu with counts, a Reset action and a small filtered-by summary.
+
 ## [15.20.1] - 2026-11-28
 
 ### Added
