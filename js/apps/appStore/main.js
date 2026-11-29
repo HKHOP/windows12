@@ -12,6 +12,22 @@ import { liveMode } from '../../modules/siteBase.js';
 
 const AppStore = (() => {
     const icon = AppIcons.get('appStore');
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const STORE_CSS = `<style>
+.store-filterbar { display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; background:#202020; border:1px solid #333; border-radius:10px; padding:10px 12px; margin-bottom:12px; }
+.store-filter { display:flex; flex-direction:column; gap:4px; min-width:130px; flex:1 1 130px; max-width:210px; }
+.store-filter > span { font-size:10px; text-transform:uppercase; letter-spacing:.45px; color:#888; font-weight:600; }
+.store-filter select { width:100%; background:#2b2b2b; border:1px solid #444; border-radius:6px; color:#eee; padding:7px 9px; font-size:12px; outline:none; color-scheme:dark; }
+.store-filter select:hover { border-color:#5a5a5a; } .store-filter select:focus { border-color:#0078D4; }
+.store-filter-reset { align-self:flex-end; background:transparent; border:1px solid #444; color:#ccc; border-radius:6px; padding:7px 12px; font-size:12px; cursor:pointer; }
+.store-filter-reset:hover { background:#333; color:#fff; }
+.store-filter-summary { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11px; color:#888; margin:-2px 0 14px; }
+.store-filter-tag { background:rgba(0,120,212,.15); border:1px solid rgba(0,120,212,.35); color:#7cc4ff; border-radius:10px; padding:1px 7px; }
+.store-results-title { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.store-results-title h2 { font-size:24px; font-weight:700; margin:0 0 4px; } .store-results-title p { margin:0; font-size:13px; color:#888; }
+.store-results-count { font-size:12px; color:#aaa; white-space:nowrap; }
+@media (max-width: 620px) { .store-filter { max-width:none; } .store-filter-reset { width:100%; } }
+</style>`;
 
     // Catalog is built from app manifests (js/apps/*/manifest.json, "store" block).
     // Built lazily on launch: app modules must not call AppLoader at import
@@ -322,7 +338,7 @@ const AppStore = (() => {
     }
 
     function shellHtml(activeTab, contentHtml, query = '') {
-        return `
+        return `${STORE_CSS}
             <div style="display:flex;height:100%;background:#1e1e1e;color:white;font-family:'Segoe UI',sans-serif;overflow:hidden;">
                 ${sidebarHtml(activeTab)}
                 <div class="store-main" style="flex:1;display:flex;flex-direction:column;overflow-y:auto;background:#181818;">
@@ -346,6 +362,7 @@ const AppStore = (() => {
         const catColors = ['#0078D4', '#107C10', '#8E24AA', '#E65100', '#00838F', '#5C6BC0', '#C2185B'];
 
         const newAppIds = [
+            'bluesky', 'tvmaze', 'anilist', 'openLibrary', 'internetArchive',
             'whatsapp', 'facebook', 'instagram', 'twitter', 'telegram', 'snapchat', 'pinterest', 'tumblr',
             'gmail', 'googleDrive', 'googleDocs', 'googleCalendar', 'outlook', 'notion', 'trello', 'slack',
             'teams', 'evernote', 'dropbox', 'chatgpt', 'googleTranslate',
@@ -361,6 +378,7 @@ const AppStore = (() => {
             ${rowHtml('New & noteworthy', newAppIds.slice(0, 10))}
             ${rowHtml('Trending apps', trending.slice(0, 10))}
             ${rowHtml('Popular apps', apps.slice(0, 10))}
+            ${rowHtml('Native apps', apps.filter(id => !isIframeApp(id)).slice(0, 10))}
             ${rowHtml('Popular games', games.slice(0, 10))}
             ${pickedCategories.map((c, i) => rowHtml(c, apps.filter(id => inCategory(id, c)).slice(0, 10))).join('')}
             <div>
@@ -382,34 +400,85 @@ const AppStore = (() => {
         `;
     }
 
-    function getAppsContent(filter = 'All') {
-        const cats = nonGameCategories();
-        let ids = appIds().sort(byRating);
-        if (filter !== 'All') ids = ids.filter(id => inCategory(id, filter));
+    function sortApps(ids, sort) {
+        if (sort === 'name') return ids.sort((a, b) => String(appDetails[a]?.name || '').localeCompare(String(appDetails[b]?.name || '')));
+        if (sort === 'reviews') return ids.sort(byReviews);
+        return ids.sort(byRating);
+    }
+
+    function filterTagsHtml(category, type, sort) {
+        const tags = [];
+        if (category && category !== 'All') tags.push(category);
+        if (type && type !== 'all') tags.push(type === 'native' ? 'Native only' : 'Iframe only');
+        if (sort && sort !== 'rating') tags.push(sort === 'reviews' ? 'Most reviewed' : 'Name A–Z');
+        return tags.length ? `<div class='store-filter-summary'><span>Filtered by</span>${tags.map(t => `<span class='store-filter-tag'>${esc(t)}</span>`).join('')}</div>` : '';
+    }
+
+    function filterBarHtml(opts = {}, showCategory = true) {
+        const category = opts.category || 'All';
+        const type = opts.type || 'all';
+        const sort = opts.sort || 'rating';
+        const cats = showCategory ? nonGameCategories() : [];
+        const typeNames = { all: showCategory ? 'All apps' : 'All games', native: 'Native', iframe: 'Iframe / web' };
+        const sortNames = { rating: 'Top rated', reviews: 'Most reviewed', name: 'Name A–Z' };
+        const selected = (showCategory && category !== 'All') || type !== 'all' || sort !== 'rating';
+        return `<div class='store-filterbar'>
+            ${showCategory ? `<label class='store-filter'><span>Category</span><select data-store-filter='category'>${['All', ...cats].map(c => {
+                const count = c === 'All' ? appIds().length : appIds().filter(id => inCategory(id, c)).length;
+                return `<option value='${esc(c)}'${categoryKey(c) === categoryKey(category) ? ' selected' : ''}>${esc(c)} (${count})</option>`;
+            }).join('')}</select></label>` : ''}
+            <label class='store-filter'><span>App type</span><select data-store-filter='type'>${Object.keys(typeNames).map(k => `<option value='${k}'${type === k ? ' selected' : ''}>${typeNames[k]}</option>`).join('')}</select></label>
+            <label class='store-filter'><span>Sort by</span><select data-store-filter='sort'>${Object.keys(sortNames).map(k => `<option value='${k}'${sort === k ? ' selected' : ''}>${sortNames[k]}</option>`).join('')}</select></label>
+            ${selected ? `<button class='store-filter-reset' type='button' data-filter-reset='1'>Reset filters</button>` : ''}
+        </div>`;
+    }
+
+    function getAppsContent(opts = {}) {
+        const category = opts.category || 'All';
+        const type = opts.type || 'all';
+        const sort = opts.sort || 'rating';
+        const base = appIds();
+        let ids = base.slice();
+        if (category !== 'All') ids = ids.filter(id => inCategory(id, category));
+        if (type === 'native') ids = ids.filter(id => !isIframeApp(id));
+        else if (type === 'iframe') ids = ids.filter(id => isIframeApp(id));
+        sortApps(ids, sort);
         return `
             <div>
-                <h2 style="font-size:24px;font-weight:700;margin:0 0 4px 0;">Apps</h2>
-                <div style="font-size:13px;color:#888;margin-bottom:16px;">Productivity, utilities, creativity and more</div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
-                    ${['All', ...cats].map(c => `<button class="store-cat-chip" data-cat="${c.replace(/"/g, '&quot;')}" style="background:${c === filter ? '#0078D4' : 'rgba(255,255,255,0.08)'};border:1px solid ${c === filter ? '#0078D4' : '#3d3d3d'};color:white;padding:6px 16px;border-radius:16px;cursor:pointer;font-size:12px;">${c}</button>`).join('')}
+                <div class='store-results-title'>
+                    <div><h2>Apps</h2><p>Native and web apps for Windows 12</p></div>
+                    <div class='store-results-count'>${ids.length} of ${base.length} apps</div>
                 </div>
+                ${filterBarHtml({ category, type, sort }, true)}
+                ${filterTagsHtml(category, type, sort)}
                 ${ids.length
                     ? `<div style="display:flex;gap:16px;flex-wrap:wrap;">${ids.map(appCardHtml).join('')}</div>`
-                    : `<div style="padding:40px;text-align:center;color:#888;font-size:13px;">No apps in this category yet.</div>`}
+                    : `<div style="padding:40px;text-align:center;color:#888;font-size:13px;">No apps match these filters. Try another category or app type.</div>`}
             </div>
         `;
     }
 
-    function getGamingContent() {
-        const games = gameIds().sort(byRating);
+    function getGamingContent(opts = {}) {
+        const type = opts.type || 'all';
+        const sort = opts.sort || 'rating';
+        let games = gameIds();
+        if (type === 'native') games = games.filter(id => !isIframeApp(id));
+        else if (type === 'iframe') games = games.filter(id => isIframeApp(id));
+        sortApps(games, sort);
         const featuredGame = featuredId(games);
         return `
+            <div class='store-results-title'>
+                <div><h2>Gaming</h2><p>Games built for Windows 12 and the web</p></div>
+                <div class='store-results-count'>${games.length} game${games.length === 1 ? '' : 's'}</div>
+            </div>
+            ${filterBarHtml({ type, sort }, false)}
+            ${filterTagsHtml('All', type, sort)}
             ${featuredGame ? heroHtml(featuredGame, 'Featured game') : ''}
             <div>
                 <h3 style="font-size:16px;font-weight:600;color:white;margin:0 0 12px 0;">All games</h3>
                 ${games.length
                     ? `<div style="display:flex;gap:16px;flex-wrap:wrap;">${games.map(appCardHtml).join('')}</div>`
-                    : `<div style="padding:40px;text-align:center;color:#888;font-size:13px;">No games in the Store yet.</div>`}
+                    : `<div style="padding:40px;text-align:center;color:#888;font-size:13px;">No games match these filters.</div>`}
             </div>
         `;
     }
@@ -622,8 +691,8 @@ const AppStore = (() => {
 
         function contentFor(tab, opts = {}) {
             switch (tab) {
-                case 'apps': return getAppsContent(opts.filter || 'All');
-                case 'gaming': return getGamingContent();
+                case 'apps': return getAppsContent(opts);
+                case 'gaming': return getGamingContent(opts);
                 case 'library': return getLibraryContent();
                 case 'search': return getSearchContent(opts.query || '');
                 default: return getHomeContent();
@@ -831,12 +900,21 @@ const AppStore = (() => {
                 tile.addEventListener('click', () => {
                     const cat = tile.dataset.cat;
                     if (cat === '__games') showView('gaming');
-                    else showView('apps', { filter: cat });
+                    else showView('apps', { category: cat });
                 });
             });
 
-            container.querySelectorAll('.store-cat-chip').forEach(chip => {
-                chip.addEventListener('click', () => showView('apps', { filter: chip.dataset.cat }));
+            container.querySelectorAll('[data-store-filter]').forEach(select => {
+                select.addEventListener('change', () => {
+                    const key = select.dataset.storeFilter;
+                    const next = Object.assign({}, currentOpts, { [key]: select.value });
+                    showView(currentTab, next);
+                    const again = el.querySelector('[data-store-filter="' + key + '"]');
+                    if (again) again.focus();
+                });
+            });
+            container.querySelectorAll('[data-filter-reset]').forEach(btn => {
+                btn.addEventListener('click', () => showView(currentTab, {}));
             });
 
             container.querySelectorAll('.store-details-btn').forEach(btn => {
