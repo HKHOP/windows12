@@ -1,4 +1,4 @@
-// TVmaze — native TV guide with daily schedules, show search and a local watchlist.
+// TVmaze — native TV guide with daily schedules, show search and a next-episode watchlist.
 import { createApp } from '../../sdk/index.js';
 import NetworkStatus from '../../modules/networkStatus.js';
 import AppIcons from '../../modules/appIcons.js';
@@ -9,6 +9,8 @@ const safe = (u) => /^https?:\/\//i.test(String(u || '')) ? u : '';
 const isoOf = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const todayISO = () => isoOf(new Date());
 const prettyDate = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+const shortDate = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+const nextLabel = (ep) => { const code = ep && ep.season && ep.number ? 'S' + String(ep.season).padStart(2, '0') + 'E' + String(ep.number).padStart(2, '0') : ''; if (ep && ep.airdate) return 'Next ' + (code ? code + ' · ' : '') + shortDate(ep.airdate); return code ? 'Next ' + code : 'No upcoming episode'; };
 const plain = (html) => { try { const d = document.createElement('div'); d.innerHTML = String(html || ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); } catch { return String(html || '').replace(/<[^>]*>/g, ' '); } };
 const rating = (s) => s && s.rating && s.rating.average ? s.rating.average.toFixed(1) : '';
 const network = (s) => (s && (s.network || s.webChannel) && (s.network || s.webChannel).name) || '';
@@ -22,7 +24,7 @@ const CSS = `
 .tv-title-row { display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:14px; } .tv-title-row h1 { font-size:23px; line-height:1.1; margin:0; letter-spacing:-.5px; } .tv-title-row p { margin:0; color:#a99bc7; font-size:12px; } .tv-spacer { flex:1; }
 .tv-days { display:flex; gap:5px; align-items:center; } .tv-days button,.tv-country { border:1px solid #3b2d58; background:#181323; color:#d9cdf2; border-radius:7px; padding:6px 9px; font-size:12px; } .tv-days button:hover { border-color:#ff6b35; } .tv-country { outline:0; }
 .tv-schedule { display:flex; flex-direction:column; gap:8px; } .tv-episode { display:flex; gap:12px; align-items:center; padding:9px; border:1px solid #2c2342; border-radius:10px; background:#171322; text-align:left; width:100%; color:inherit; } .tv-episode:hover { border-color:#5b3f86; background:#1d1730; } .tv-episode .poster { width:42px; height:58px; border-radius:6px; object-fit:cover; background:#2b2141; flex:none; } .tv-time { width:58px; flex:none; color:#ffb703; font-size:11px; font-weight:700; } .tv-ep-main { flex:1; min-width:0; } .tv-ep-title { font-size:14px; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .tv-ep-sub { color:#a99bc7; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .tv-tag { display:inline-block; padding:2px 6px; border-radius:5px; background:#2b2141; color:#cbb9ee; font-size:10px; }
-.tv-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:14px; } .tv-card-wrap { position:relative; min-width:0; } .tv-card { width:100%; border:0; padding:0; text-align:left; background:transparent; color:inherit; } .tv-card .art { display:block; width:100%; aspect-ratio:2/3; border-radius:10px; overflow:hidden; background:#241a37; position:relative; box-shadow:0 5px 20px rgba(0,0,0,.25); } .tv-card .art img { width:100%; height:100%; object-fit:cover; display:block; } .tv-card .score { position:absolute; top:7px; right:7px; background:rgba(12,9,18,.86); color:#ffd166; border:1px solid rgba(255,209,102,.35); border-radius:5px; padding:2px 5px; font-size:10px; font-weight:700; } .tv-card h3 { margin:7px 1px 1px; font-size:12px; line-height:1.25; font-weight:650; } .tv-card .meta { color:#9d8fba; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .tv-remove { position:absolute; top:6px; left:6px; z-index:2; width:24px; height:24px; border-radius:50%; border:1px solid #5b416e; background:rgba(16,10,22,.9); color:#f4c8ff; font-size:13px; line-height:1; }
+.tv-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:14px; } .tv-card-wrap { position:relative; min-width:0; } .tv-card { width:100%; border:0; padding:0; text-align:left; background:transparent; color:inherit; } .tv-card .art { display:block; width:100%; aspect-ratio:2/3; border-radius:10px; overflow:hidden; background:#241a37; position:relative; box-shadow:0 5px 20px rgba(0,0,0,.25); } .tv-card .art img { width:100%; height:100%; object-fit:cover; display:block; } .tv-card .score { position:absolute; top:7px; right:7px; background:rgba(12,9,18,.86); color:#ffd166; border:1px solid rgba(255,209,102,.35); border-radius:5px; padding:2px 5px; font-size:10px; font-weight:700; } .tv-card h3 { margin:7px 1px 1px; font-size:12px; line-height:1.25; font-weight:650; } .tv-card .meta { color:#9d8fba; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .tv-next { color:#ffb703; font-size:9.5px; line-height:1.25; margin-top:3px; min-height:12px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .tv-remove { position:absolute; top:6px; left:6px; z-index:2; width:24px; height:24px; border-radius:50%; border:1px solid #5b416e; background:rgba(16,10,22,.9); color:#f4c8ff; font-size:13px; line-height:1; }
 .tv-detail { display:grid; grid-template-columns:250px 1fr; gap:24px; } .tv-poster { width:100%; border-radius:14px; overflow:hidden; background:#241a37; } .tv-poster img { width:100%; display:block; } .tv-detail h1 { margin:0 0 4px; font-size:30px; letter-spacing:-.8px; line-height:1.05; } .tv-detail .sub { color:#bfaedc; margin-bottom:12px; } .tv-actions { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 18px; } .tv-btn { border:1px solid #4b386a; border-radius:8px; background:#241a37; color:#eee5ff; padding:8px 12px; font-weight:650; } .tv-btn:hover { border-color:#ff8b5e; } .tv-btn.primary { border-color:#ff6b35; background:#ff6b35; color:#1b1008; } .tv-btn.on { background:#382348; border-color:#ff6b35; }
 .tv-summary { color:#c9b9df; line-height:1.65; font-size:13px; margin:0 0 16px; max-width:780px; } .tv-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin:14px 0 20px; } .tv-fact { background:#171322; border:1px solid #2c2342; border-radius:8px; padding:8px 10px; } .tv-fact b { display:block; color:#8f7ba8; font-size:9px; text-transform:uppercase; letter-spacing:.7px; margin-bottom:2px; } .tv-fact span { color:#eee5ff; font-size:12px; }
 .tv-cast { display:flex; gap:10px; overflow:auto; padding-bottom:8px; } .tv-person { width:76px; flex:none; text-align:center; } .tv-person img { width:58px; height:58px; border-radius:50%; object-fit:cover; background:#2b2141; } .tv-person div { font-size:10px; color:#d9cdf2; margin-top:4px; line-height:1.2; } .tv-person small { display:block; color:#88789f; font-size:9px; }
@@ -45,6 +47,8 @@ function launch() {
     let country = 'US';
     let searchTerm = '';
     let watch = readWatch();
+    let watchRun = 0;
+    const nextCache = new Map();
 
     function readWatch() {
         try { const v = JSON.parse(app.files.read('watchlist.json') || '[]'); return Array.isArray(v) ? v.filter(s => s && s.id) : []; } catch { return []; }
@@ -62,8 +66,10 @@ function launch() {
     function loading(text) { wrap.innerHTML = `<div class='tv-loading'>${esc(text || 'Loading…')}</div>`; main.scrollTop = 0; }
     function fail(e) { wrap.innerHTML = `<div class='tv-error'><b>Could not load the guide</b>${esc(e && e.message ? e.message : 'Check your connection and try again.')}</div>`; }
     function poster(s, cls) { if (s && s.image && s.image.medium) return `<img class='${cls || ''}' src='${esc(s.image.medium)}' alt='' loading='lazy'>`; return `<span class='${cls || ''}' style='display:grid;place-items:center;width:100%;height:100%;color:#8e79ad;font-weight:800;background:#2b2141'>${esc((s && s.name || 'TV').slice(0,2).toUpperCase())}</span>`; }
-    function card(s) { const r = rating(s); return `<div class='tv-card-wrap'><button class='tv-card' data-show='${s.id}'><span class='art'>${poster(s)}${r ? `<span class='score'>★ ${esc(r)}</span>` : ''}</span><h3>${esc(s.name)}</h3><div class='meta'>${esc((s.premiered || '').slice(0,4))}${network(s) ? ' · ' + esc(network(s)) : ''}</div></button></div>`; }
-    function watchCard(s) { return `<div class='tv-card-wrap'><button class='tv-remove' data-remove='${s.id}' title='Remove from watchlist'>×</button>${card(s)}</div>`; }
+    function card(s, note) { const r = rating(s); return `<div class='tv-card-wrap'><button class='tv-card' data-show='${s.id}'><span class='art'>${poster(s)}${r ? `<span class='score'>★ ${esc(r)}</span>` : ''}</span><h3>${esc(s.name)}</h3><div class='meta'>${esc((s.premiered || '').slice(0,4))}${network(s) ? ' · ' + esc(network(s)) : ''}</div>${note ? `<div class='tv-next'>${esc(note)}</div>` : ''}</button></div>`; }
+    function watchCard(s) { return `<div class='tv-card-wrap'><button class='tv-remove' data-remove='${s.id}' title='Remove from watchlist'>×</button>${card(s, nextLabel(s.next))}</div>`; }
+    async function nextFor(id) { const hit = nextCache.get(id); if (hit && Date.now() - hit.at < 600000) return hit.ep; const d = await api('/shows/' + encodeURIComponent(id) + '?embed[]=nextepisode'); const ep = d._embedded && d._embedded.nextepisode || null; nextCache.set(id, { ep, at: Date.now() }); return ep; }
+    async function mapLimit(items, limit, fn) { const out = new Array(items.length); let i = 0; async function worker() { while (i < items.length) { const at = i++; out[at] = await fn(items[at], at); } } await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker)); return out; }
     function titleRow(title, sub, extra) { return `<div class='tv-title-row'><div><h1>${esc(title)}</h1><p>${esc(sub || '')}</p></div><div class='tv-spacer'></div>${extra || ''}</div>`; }
 
     async function loadToday() {
@@ -83,9 +89,23 @@ function launch() {
         setNav('new'); loading('Loading new shows…');
         try { const rows = await api('/shows?page=0'); const list = (rows || []).slice(0, 36); wrap.innerHTML = titleRow('New shows', 'Freshly added to TVmaze') + `<div class='tv-grid'>${list.map(card).join('')}</div>`; } catch (e) { fail(e); }
     }
-    function loadWatch() {
+    async function loadWatch() {
         setNav('watch');
-        wrap.innerHTML = titleRow('Watchlist', watch.length + (watch.length === 1 ? ' show' : ' shows') + ' saved on this account') + (watch.length ? `<div class='tv-grid'>${watch.map(watchCard).join('')}</div>` : `<div class='tv-empty'><b>Your watchlist is empty</b>Open a show and choose Add to watchlist.<br><br><button class='tv-btn' data-nav='today'>Browse today’s schedule</button></div>`);
+        const run = ++watchRun;
+        if (!watch.length) {
+            wrap.innerHTML = titleRow('Watchlist', 'No shows saved on this account') + `<div class='tv-empty'><b>Your watchlist is empty</b>Open a show and choose Add to watchlist.<br><br><button class='tv-btn' data-nav='today'>Browse today’s schedule</button></div>`;
+            main.scrollTop = 0;
+            return;
+        }
+        const saved = watch.slice();
+        wrap.innerHTML = titleRow('Watchlist', saved.length + (saved.length === 1 ? ' show' : ' shows') + ' · checking upcoming episodes…') + `<div class='tv-loading'>Looking up the next episode of each show…</div>`;
+        main.scrollTop = 0;
+        const enriched = await mapLimit(saved, 3, async (s) => {
+            try { return { ...s, next: await nextFor(s.id) }; } catch { return { ...s, next: null }; }
+        });
+        if (run !== watchRun || view !== 'watch') return;
+        enriched.sort((a, b) => { const ad = a.next && a.next.airdate || '9999-12-31'; const bd = b.next && b.next.airdate || '9999-12-31'; return ad === bd ? String(a.name).localeCompare(String(b.name)) : ad.localeCompare(bd); });
+        wrap.innerHTML = titleRow('Watchlist', saved.length + (saved.length === 1 ? ' show' : ' shows') + ' · next episodes first') + `<div class='tv-grid'>${enriched.map(watchCard).join('')}</div>`;
         main.scrollTop = 0;
     }
     async function doSearch(term) {

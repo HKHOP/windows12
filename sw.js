@@ -40,8 +40,8 @@ const CACHE_NAME = 'w12-shell-v1';
 const SHELL_FILES = ['./', './index.html', './manifest.json', './favicon.svg', './js/apps/registry.js'];
 
 // >>> w12:core
-const CORE_VERSION = '15.20.0';
-const CORE_HASH = '3f46f25627d53664';
+const CORE_VERSION = '15.20.1';
+const CORE_HASH = '1667a5888d7676ed';
 const CORE_PACKAGE = './w12-core.pkg';
 const CORE_FILE_COUNT = 182;
 const CORE_BYTES = 1833536;
