@@ -4,6 +4,20 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.22.0] - 2026-11-29
+
+### Added
+- **Eight Store apps now run natively.** **Lichess** (2.0.0) has a full local chess engine with legal moves, castling, en passant, promotion, checkmate, clocks, undo and move history, plus the daily puzzle, live TV channels and player lookup from Lichess's public API. **Web Sudoku** (2.0.0) generates unique-solution puzzles at four difficulties with pencil notes, hints, checking, pause and a running timer.
+- **Excalidraw** (2.0.0) is a local infinite whiteboard with hand-drawn shapes, freehand drawing, arrows, text, fills, layers, selection and resizing, pan and zoom, and PNG export. **Diff Checker** (2.0.0) compares text side by side with line numbers, whitespace and case options, and a copyable unified diff.
+- **regex101** (2.0.0) tests JavaScript regular expressions with live highlighted matches, captures, substitution preview, token explanations, flags, quick reference and a saved session. **JSON Formatter** (2.0.0) formats, minifies and validates JSON with syntax highlighting, line numbers, a collapsible tree, key sorting and error positions.
+- **JWT.io** (2.0.0) decodes and verifies JSON Web Tokens locally with Web Crypto — HS256/384/512, RS256/384/512 and ES256 — and shows the header and payload with clear signature states. **HTML Color Codes** (2.0.0) picks colors with sliders or the native picker, copies HEX/RGB/HSL/CMYK, explores shades, tints and harmonies, checks contrast, and searches CSS color names with recent colors kept between launches.
+
+### Removed
+- Removed the iframe embedding from Lichess, Web Sudoku, Excalidraw, Diff Checker, regex101, JSON Formatter, JWT.io and HTML Color Codes. Seven of them no longer request network access; Lichess keeps it for public puzzle, TV and player data.
+
+### Changed
+- Bumped all eight replacements to **2.0.0** as breaking app updates and refreshed their Store descriptions, feature lists and screenshots for the native versions.
+
 ## [15.21.0] - 2026-11-29
 
 ### Added
