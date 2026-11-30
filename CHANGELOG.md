@@ -4,6 +4,11 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.22.1] - 2026-11-29
+
+### Fixed
+- Fixed the launch crash in Lichess, Web Sudoku, Excalidraw, Diff Checker, regex101, JSON Formatter, JWT.io and HTML Color Codes. The single-instance check treated the empty window list as an open window and passed an undefined id to `focus`; all eight now open normally and re-focus an existing window.
+
 ## [15.22.0] - 2026-11-29
 
 ### Added
