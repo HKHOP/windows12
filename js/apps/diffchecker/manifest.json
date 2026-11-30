@@ -3,7 +3,7 @@
   "id": "diffchecker",
   "uuid": "0a826e44-a838-46df-b5e9-3a2ff756399b",
   "name": "Diff Checker",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],

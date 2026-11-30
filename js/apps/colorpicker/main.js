@@ -30,7 +30,7 @@ function contrast(a, b) { const l1 = luminance(a), l2 = luminance(b); return (Ma
 
 function launch() {
     const app = createApp({ id: 'colorpicker', name: 'HTML Color Codes' });
-    const existing = app.window.open(); if (existing) { app.window.focus(existing.id); return; }
+    const existing = app.window.open()[0]; if (existing) { app.window.focus(existing.id); return; }
     const win = app.window.create({ title: 'HTML Color Codes', icon: app.icon(), width: 1080, height: 760, minWidth: 430, minHeight: 430, content: `<div class='hc'><style>${CSS}</style><header class='hc-head'><div class='hc-top'><div class='hc-brand'><span class='hc-logo'></span>HTML Color Codes<small>picker &amp; chart</small></div><nav class='hc-nav'><button data-tab='picker' class='on'>Color Picker</button><button data-tab='chart'>Color Chart</button><button data-tab='names'>Color Names</button></nav><div class='hc-grow'></div><span class='hc-head-note'>HEX · RGB · HSL · CMYK</span></div></header><main class='hc-main'><div class='hc-wrap'><div class='hc-hero'><div><h1 data-title>Color Picker</h1><p data-sub>Pick a color, copy its codes and explore tints, shades and harmonies.</p></div><div class='hc-tabs'><button class='hc-tab on' data-tab='picker'>Picker</button><button class='hc-tab' data-tab='chart'>Chart</button><button class='hc-tab' data-tab='names'>Names</button></div></div><section data-view='picker'>${pickerHtml()}</section><section data-view='chart' hidden>${chartHtml()}</section><section data-view='names' hidden>${namesHtml()}</section></div></main><footer class='hc-status'><span class='dot'></span><span data-status>Ready</span><span class='grow'></span><span data-recent-label></span></footer></div>` });
     const el = win.element;
     let current = '#3B82F6';

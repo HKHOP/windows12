@@ -122,7 +122,7 @@ function gameStatus(st) { const ms = legalMoves(st); const k = st.board.findInde
 
 function launch() {
     const app = createApp({ id: 'lichess', name: 'Lichess' });
-    const existing = app.window.open(); if (existing) { app.window.focus(existing.id); return; }
+    const existing = app.window.open()[0]; if (existing) { app.window.focus(existing.id); return; }
     const win = app.window.create({ title: 'Lichess', icon: app.icon(), width: 1100, height: 780, minWidth: 430, minHeight: 460, content: `<div class='li'><style>${CSS}</style><header class='li-head'><div class='li-brand'><span class='mark'>♞</span>lichess<span>.org</span></div><span class='li-head-note'>Native client · local games &amp; public Lichess data</span><div class='grow'></div><button class='li-head-link' data-refresh>Refresh</button></header><div class='li-body'><nav class='li-nav'><button data-nav='play' class='on'><span class='ico'>◉</span>Play</button><button data-nav='puzzles'><span class='ico'>♟</span>Puzzles</button><button data-nav='tv'><span class='ico'>▣</span>Lichess TV</button><button data-nav='players'><span class='ico'>◔</span>Players</button><div class='grow'></div><div class='foot'><b>No account needed</b><br>Play locally or browse public data.</div></nav><main class='li-content' data-content></main></div></div>` });
     const el = win.element;
     const content = el.querySelector('[data-content]');

@@ -3,7 +3,7 @@
   "id": "websudoku",
   "uuid": "e2d97afc-6e21-40b1-b2a6-c4d57fbdee84",
   "name": "Web Sudoku",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],

@@ -3,7 +3,7 @@
   "id": "jsonformatter",
   "uuid": "db653d85-6a21-423e-a7d4-62eee7b08e7a",
   "name": "JSON Formatter",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],
