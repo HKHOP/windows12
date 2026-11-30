@@ -3,38 +3,35 @@
   "id": "diffchecker",
   "uuid": "0a826e44-a838-46df-b5e9-3a2ff756399b",
   "name": "Diff Checker",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],
-  "permissions": [
-    "network"
-  ],
   "store": {
     "developer": "Diff Checker",
     "category": "Developer Tools",
     "rating": 4.6,
     "reviews": 1607,
-    "description": "Diff Checker web tool for Windows 12. Open the real Diff Checker service in an embedded window.",
+    "description": "Native Diff Checker for Windows 12. Compare two blocks of text line by line with a side-by-side view, optional whitespace and case rules, and a copyable unified diff.",
     "features": [
-      "Real Diff Checker web app",
-      "Embedded web view",
-      "Open in OS window",
-      "One-time embedding notice"
+      "Side-by-side line-by-line comparison",
+      "Ignore whitespace and letter case",
+      "Added and removed line counts",
+      "Copy the complete unified diff",
+      "The last comparison is saved between launches"
     ],
     "screenshots": [
       {
-        "bg": "#2E7D32",
-        "text": "Diff Checker web client"
+        "bg": "#172b4d",
+        "text": "Compare text side by side"
       },
       {
-        "bg": "#1e1e1e",
-        "text": "Diff Checker in Windows 12"
+        "bg": "linear-gradient(135deg, #172b4d, #0f172a)",
+        "text": "Added and removed lines"
       }
     ],
     "size": "1 MB",
     "ageRating": "3+"
   },
-  "icon": "assets/icon.png",
-  "iframe-app": true
+  "icon": "assets/icon.png"
 }

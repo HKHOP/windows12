@@ -3,38 +3,35 @@
   "id": "jwtio",
   "uuid": "a74c975a-435e-4ade-b63d-7ea9ca8aacc3",
   "name": "JWT.io",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],
-  "permissions": [
-    "network"
-  ],
   "store": {
     "developer": "Auth0",
     "category": "Developer Tools",
     "rating": 4.6,
     "reviews": 1385,
-    "description": "JWT.io web tool for Windows 12. Open the real JWT.io service in an embedded window.",
+    "description": "Native JWT.io debugger for Windows 12. Decode a JSON Web Token and verify HS256, RS256 or ES256 signatures locally — secrets and public keys never leave the app.",
     "features": [
-      "Real JWT.io web app",
-      "Embedded web view",
-      "Open in OS window",
-      "One-time embedding notice"
+      "Decode header and payload with syntax highlighting",
+      "Verify HS256/384/512, RS256/384/512 and ES256 signatures",
+      "HMAC secret or PEM public key",
+      "Runs entirely on this device — keys never leave the app",
+      "Sample token and one-click copy"
     ],
     "screenshots": [
       {
-        "bg": "#D63AFF",
-        "text": "JWT.io web client"
+        "bg": "#1b1b2f",
+        "text": "Decode a JSON Web Token"
       },
       {
-        "bg": "#1e1e1e",
-        "text": "JWT.io in Windows 12"
+        "bg": "linear-gradient(135deg, #2a1b4d, #151526)",
+        "text": "Verify signatures locally"
       }
     ],
     "size": "1 MB",
     "ageRating": "3+"
   },
-  "icon": "assets/icon.png",
-  "iframe-app": true
+  "icon": "assets/icon.png"
 }

@@ -3,38 +3,35 @@
   "id": "regex101",
   "uuid": "8744ffa2-1c20-475e-af66-8234362fce47",
   "name": "regex101",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],
-  "permissions": [
-    "network"
-  ],
   "store": {
     "developer": "regex101",
     "category": "Developer Tools",
     "rating": 4.4,
     "reviews": 1496,
-    "description": "regex101 web tool for Windows 12. Open the real regex101 service in an embedded window.",
+    "description": "Native regex101 for Windows 12. Test JavaScript regular expressions live with highlighted matches, capture groups, substitution preview, token explanations and a quick reference.",
     "features": [
-      "Real regex101 web app",
-      "Embedded web view",
-      "Open in OS window",
-      "One-time embedding notice"
+      "Live matching with highlighted matches and capture groups",
+      "JavaScript flags g, i, m, s, u and y",
+      "Substitution preview and token-by-token explanation",
+      "Built-in samples and a quick reference",
+      "Your pattern and test string are restored on launch"
     ],
     "screenshots": [
       {
-        "bg": "#663399",
-        "text": "regex101 web client"
+        "bg": "#1e1e1e",
+        "text": "Test JavaScript regular expressions"
       },
       {
-        "bg": "#1e1e1e",
-        "text": "regex101 in Windows 12"
+        "bg": "linear-gradient(135deg, #2b1d0e, #1e1e1e)",
+        "text": "Matches, groups and explanation"
       }
     ],
     "size": "1 MB",
     "ageRating": "3+"
   },
-  "icon": "assets/icon.png",
-  "iframe-app": true
+  "icon": "assets/icon.png"
 }

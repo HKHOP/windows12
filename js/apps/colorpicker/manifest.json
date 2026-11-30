@@ -3,38 +3,35 @@
   "id": "colorpicker",
   "uuid": "625d8d30-d790-4b65-8751-09a2141f119e",
   "name": "HTML Color Codes",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],
-  "permissions": [
-    "network"
-  ],
   "store": {
     "developer": "htmlcolorcodes",
     "category": "Tools & Utilities",
     "rating": 4.6,
     "reviews": 1607,
-    "description": "HTML Color Codes web tool for Windows 12. Open the real HTML Color Codes service in an embedded window.",
+    "description": "Native HTML Color Codes for Windows 12. Pick any color and copy HEX, RGB, HSL or CMYK values, explore shades, tints and harmonies, check contrast and browse CSS color names.",
     "features": [
-      "Real HTML Color Codes web app",
-      "Embedded web view",
-      "Open in OS window",
-      "One-time embedding notice"
+      "Pick a color with sliders or the native color picker",
+      "Copy HEX, RGB, HSL and CMYK values",
+      "Shades, tints, harmonies and contrast checks",
+      "Search more than 140 CSS color names",
+      "Recent colors are saved between launches"
     ],
     "screenshots": [
       {
-        "bg": "#E91E63",
-        "text": "HTML Color Codes web client"
+        "bg": "linear-gradient(135deg, #ef4444, #f59e0b, #22c55e, #06b6d4, #3b82f6, #8b5cf6)",
+        "text": "Pick a color and copy the codes"
       },
       {
-        "bg": "#1e1e1e",
-        "text": "HTML Color Codes in Windows 12"
+        "bg": "#17233b",
+        "text": "Shades, harmonies and CSS names"
       }
     ],
     "size": "1 MB",
     "ageRating": "3+"
   },
-  "icon": "assets/icon.png",
-  "iframe-app": true
+  "icon": "assets/icon.png"
 }

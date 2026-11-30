@@ -1,77 +1,93 @@
-// HTML Color Codes — thin iframe wrapper around the real HTML Color Codes web app.
-// Rule: never call AppLoader/AppRegistry at module scope — only in launch().
-import WindowManager from '../../modules/windowManager.js';
-import AppIcons from '../../modules/appIcons.js';
-import Popup from '../../modules/popup.js';
-import FileSystem from '../../modules/fileSystem.js';
-import Users from '../../modules/users.js';
+// HTML Color Codes — native picker, conversions, harmonies and CSS color chart.
+import { createApp } from '../../sdk/index.js';
 
-const Colorpicker = (() => {
-    const icon = AppIcons.get('colorpicker');
-    const APP_URL = 'https://htmlcolorcodes.com';
-    const DATA_PATH = () => Users.appData('colorpicker');
-    const NOTICE_PATH = [...DATA_PATH(), 'notice.json'];
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NAMES = [
+['Red','#FF0000'],['DarkRed','#8B0000'],['Firebrick','#B22222'],['Crimson','#DC143C'],['Tomato','#FF6347'],['Coral','#FF7F50'],['IndianRed','#CD5C5C'],['Salmon','#FA8072'],['LightSalmon','#FFA07A'],['OrangeRed','#FF4500'],['DarkOrange','#FF8C00'],['Orange','#FFA500'],['Gold','#FFD700'],['Yellow','#FFFF00'],['LightYellow','#FFFFE0'],['LemonChiffon','#FFFACD'],['PapayaWhip','#FFEFD5'],['Moccasin','#FFE4B5'],['PeachPuff','#FFDAB9'],['PaleGoldenrod','#EEE8AA'],['Khaki','#F0E68C'],['DarkKhaki','#BDB76B'],['GreenYellow','#ADFF2F'],['Chartreuse','#7FFF00'],['LawnGreen','#7CFC00'],['Lime','#00FF00'],['LimeGreen','#32CD32'],['PaleGreen','#98FB98'],['LightGreen','#90EE90'],['ForestGreen','#228B22'],['Green','#008000'],['DarkGreen','#006400'],['SeaGreen','#2E8B57'],['MediumSeaGreen','#3CB371'],['SpringGreen','#00FF7F'],['MediumSpringGreen','#00FA9A'],['Aquamarine','#7FFFD4'],['MediumAquamarine','#66CDAA'],['Turquoise','#40E0D0'],['LightSeaGreen','#20B2AA'],['DarkCyan','#008B8B'],['Teal','#008080'],['Cyan','#00FFFF'],['LightCyan','#E0FFFF'],['PowderBlue','#B0E0E6'],['SkyBlue','#87CEEB'],['LightSkyBlue','#87CEFA'],['DeepSkyBlue','#00BFFF'],['DodgerBlue','#1E90FF'],['CornflowerBlue','#6495ED'],['SteelBlue','#4682B4'],['RoyalBlue','#4169E1'],['Blue','#0000FF'],['MediumBlue','#0000CD'],['DarkBlue','#00008B'],['Navy','#000080'],['MidnightBlue','#191970'],['SlateBlue','#6A5ACD'],['DarkSlateBlue','#483D8B'],['MediumSlateBlue','#7B68EE'],['BlueViolet','#8A2BE2'],['Indigo','#4B0082'],['DarkOrchid','#9932CC'],['DarkViolet','#9400D3'],['Purple','#800080'],['DarkMagenta','#8B008B'],['Magenta','#FF00FF'],['Orchid','#DA70D6'],['Violet','#EE82EE'],['Plum','#DDA0DD'],['Thistle','#D8BFD8'],['Lavender','#E6E6FA'],['Pink','#FFC0CB'],['LightPink','#FFB6C1'],['HotPink','#FF69B4'],['DeepPink','#FF1493'],['PaleVioletRed','#DB7093'],['MediumVioletRed','#C71585'],['White','#FFFFFF'],['Snow','#FFFAFA'],['GhostWhite','#F8F8FF'],['WhiteSmoke','#F5F5F5'],['Gainsboro','#DCDCDC'],['LightGray','#D3D3D3'],['Silver','#C0C0C0'],['DarkGray','#A9A9A9'],['Gray','#808080'],['DimGray','#696969'],['SlateGray','#708090'],['DarkSlateGray','#2F4F4F'],['Black','#000000'],['Brown','#A52A2A'],['Maroon','#800000'],['RosyBrown','#BC8F8F'],['LightCoral','#F08080'],['Chocolate','#D2691E'],['SaddleBrown','#8B4513'],['Sienna','#A0522D'],['Peru','#CD853F'],['SandyBrown','#F4A460'],['BurlyWood','#DEB887'],['Tan','#D2B48C'],['Wheat','#F5DEB3'],['NavajoWhite','#FFDEAD'],['Bisque','#FFE4C4'],['BlanchedAlmond','#FFEBCD'],['Cornsilk','#FFF8DC'],['Ivory','#FFFFF0'],['Beige','#F5F5DC'],['OldLace','#FDF5E6'],['Linen','#FAF0E6'],['SeaShell','#FFF5EE'],['MistyRose','#FFE4E1'],['LavenderBlush','#FFF0F5'],['Honeydew','#F0FFF0'],['MintCream','#F5FFFA'],['Azure','#F0FFFF'],['AliceBlue','#F0F8FF']
+];
 
-    function ensureDataDir() {
-        try {
-            if (!FileSystem.itemExists(DATA_PATH())) {
-                FileSystem.createFolder(Users.home(['AppData']), 'colorpicker');
-            }
-        } catch (e) { /* storage unavailable — notice just won't persist */ }
+const CSS = `
+.hc{height:100%;display:flex;flex-direction:column;background:#f7f8fb;color:#202733;font:13px/1.45 'Segoe UI',Arial,sans-serif;overflow:hidden;container-type:inline-size}.hc *{box-sizing:border-box}.hc button,.hc input,.hc select{font:inherit}.hc button{cursor:pointer}
+.hc-head{flex:none;background:#fff;border-bottom:1px solid #e2e7ef;box-shadow:0 1px 4px rgba(20,35,60,.05);z-index:2}.hc-top{height:60px;display:flex;align-items:center;gap:16px;padding:0 22px}.hc-brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}.hc-logo{width:30px;height:30px;border-radius:8px;background:conic-gradient(#ef4444,#f59e0b,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ef4444);box-shadow:inset 0 0 0 3px #fff,0 1px 3px rgba(0,0,0,.15)}.hc-brand small{font-size:10px;font-weight:600;color:#7b8798;letter-spacing:.5px;text-transform:uppercase}.hc-nav{display:flex;gap:2px;margin-left:6px}.hc-nav button{border:0;background:transparent;color:#5d6b7c;padding:7px 10px;border-radius:6px;font-size:12px;font-weight:650}.hc-nav button:hover{background:#f3f6fa}.hc-nav button.on{background:#eef4ff;color:#1d4ed8}.hc-grow{flex:1}.hc-head-note{font-size:11px;color:#8b97a7;white-space:nowrap}
+.hc-main{flex:1;overflow:auto;min-height:0}.hc-wrap{max-width:1160px;margin:0 auto;padding:18px 22px 42px}.hc-hero{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 14px}.hc-hero h1{font-size:22px;margin:0;letter-spacing:-.5px;color:#17233b}.hc-hero p{margin:0;color:#748196;font-size:12px}.hc-tabs{display:flex;gap:4px;margin-left:auto}.hc-tab{border:1px solid #d9e1eb;background:#fff;color:#536174;border-radius:6px;padding:6px 9px;font-size:11.5px}.hc-tab.on{border-color:#93b4f5;background:#eef4ff;color:#1d4ed8;font-weight:650}
+.hc-picker{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start}.hc-preview-card{border:1px solid #e0e6ef;border-radius:11px;overflow:hidden;background:#fff;box-shadow:0 3px 12px rgba(20,35,60,.06)}.hc-swatch{height:168px;display:grid;place-items:center;position:relative;transition:background .15s}.hc-swatch .code{background:rgba(255,255,255,.9);color:#111827;border-radius:7px;padding:7px 11px;font:700 17px/1 'Cascadia Code','Consolas',monospace;letter-spacing:.4px;box-shadow:0 2px 8px rgba(0,0,0,.15)}.hc-pick-row{display:flex;gap:8px;align-items:center;padding:11px}.hc-color-input{width:46px;height:36px;padding:0;border:1px solid #d6deea;border-radius:6px;background:#fff;cursor:pointer}.hc-hex{flex:1;min-width:0;border:1px solid #cfd9e6;border-radius:6px;padding:8px 9px;color:#243247;font:12px 'Cascadia Code','Consolas',monospace;text-transform:uppercase;outline:0}.hc-hex:focus{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.12)}.hc-copy{border:1px solid #cfd9e6;background:#fff;color:#44546a;border-radius:6px;padding:8px 10px;font-size:11px}.hc-copy:hover{background:#f4f7fb}
+.hc-controls{background:#fff;border:1px solid #e0e6ef;border-radius:11px;padding:14px 16px;box-shadow:0 3px 12px rgba(20,35,60,.05)}.hc-section-title{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#8a96a7;font-weight:750;margin:0 0 9px}.hc-slider{display:grid;grid-template-columns:22px 1fr 44px;gap:9px;align-items:center;margin:6px 0}.hc-slider label{font-size:11px;color:#5f6d7f;font-weight:700}.hc-slider input[type=range]{width:100%;height:7px;border-radius:5px;appearance:none;outline:0;background:#e5ebf4}.hc-slider input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:#fff;border:2px solid #3b82f6;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer}.hc-slider input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #3b82f6;cursor:pointer}.hc-slider output{text-align:right;color:#344256;font:11px 'Cascadia Code','Consolas',monospace}.hc-vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}.hc-val{border:1px solid #e3e9f1;border-radius:7px;padding:7px 9px;background:#fbfcfe;display:flex;align-items:center;gap:7px;min-width:0}.hc-val b{display:block;font-size:9px;letter-spacing:.55px;text-transform:uppercase;color:#8b98a8;margin-bottom:1px}.hc-val span{display:block;font:11.5px 'Cascadia Code','Consolas',monospace;color:#2d3b4e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hc-val .hc-copy{margin-left:auto;padding:3px 5px;border:0;background:transparent;color:#8a96a7;font-size:10px}
+.hc-row-title{display:flex;align-items:center;gap:8px;margin:18px 0 8px}.hc-row-title h2{font-size:13px;margin:0;color:#2b3a50;letter-spacing:-.1px}.hc-row-title span{font-size:10.5px;color:#8b98a8}.hc-row-title .grow{flex:1}.hc-swatches{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px}.hc-mini{height:42px;border-radius:5px;border:1px solid rgba(0,0,0,.08);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}.hc-mini:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.16)}.hc-harmonies{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.hc-harmony{border:1px solid #e0e6ef;background:#fff;border-radius:8px;padding:8px}.hc-harmony .bar{height:40px;border-radius:5px;margin-bottom:5px;cursor:pointer}.hc-harmony b{display:block;font-size:10px;color:#556477}.hc-harmony span{font:10px 'Cascadia Code','Consolas',monospace;color:#8a96a7}
+.hc-contrast{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #e0e6ef;border-radius:9px;padding:10px 12px;margin-top:14px}.hc-contrast .pair{display:flex;gap:6px}.hc-contrast .chip{width:44px;height:36px;border-radius:6px;border:1px solid #d9e1eb;display:grid;place-items:center;font:700 10px 'Cascadia Code','Consolas',monospace}.hc-contrast b{font-size:12px;color:#2b3a50}.hc-contrast span{font-size:11px;color:#7b8798}.hc-aa{padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700}.hc-aa.pass{background:#dcfce7;color:#166534}.hc-aa.fail{background:#fee2e2;color:#991b1b}
+.hc-chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(133px,1fr));gap:7px}.hc-name-card{border:1px solid #e1e7ef;border-radius:8px;overflow:hidden;background:#fff;text-align:left;padding:0;color:#253244}.hc-name-card:hover{border-color:#a9c2ef;box-shadow:0 2px 8px rgba(20,35,60,.09)}.hc-name-card .chip{height:49px}.hc-name-card .txt{padding:6px 8px}.hc-name-card b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hc-name-card span{display:block;color:#8b98a8;font:10px 'Cascadia Code','Consolas',monospace;margin-top:1px}.hc-names-search{display:flex;gap:8px;margin-bottom:12px}.hc-names-search input{flex:1;max-width:320px;border:1px solid #cfd9e6;border-radius:6px;padding:8px 10px;outline:0;background:#fff}.hc-names-search input:focus{border-color:#3b82f6}.hc-empty{padding:40px;text-align:center;color:#8b98a8}
+.hc-status{flex:none;height:28px;display:flex;align-items:center;gap:8px;padding:0 22px;background:#fff;border-top:1px solid #e3e9f1;color:#8390a2;font-size:10.5px}.hc-status .dot{width:6px;height:6px;border-radius:50%;background:#22c55e}.hc-status .grow{flex:1}
+@container(max-width:860px){.hc-picker{grid-template-columns:1fr}.hc-swatch{height:130px}.hc-swatches{grid-template-columns:repeat(8,minmax(0,1fr))}.hc-harmonies{grid-template-columns:repeat(2,1fr)}}@container(max-width:600px){.hc-top{height:52px;padding:0 12px;gap:9px}.hc-brand{font-size:15px}.hc-brand small,.hc-head-note{display:none}.hc-nav button{padding:5px 6px;font-size:11px}.hc-wrap{padding:12px 12px 30px}.hc-hero h1{font-size:19px}.hc-hero p{display:none}.hc-tabs{margin-left:0}.hc-swatches{grid-template-columns:repeat(6,minmax(0,1fr))}.hc-chart{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.hc-status{padding:0 12px}.hc-contrast{padding:8px}.hc-mini{height:35px}}
+`;
+
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+function hexToRgb(hex) { const h = String(hex).replace('#', '').trim(); const v = h.length === 3 ? h.split('').map(c => c + c).join('') : h; if (!/^[0-9a-f]{6}$/i.test(v)) return null; return { r: parseInt(v.slice(0, 2), 16), g: parseInt(v.slice(2, 4), 16), b: parseInt(v.slice(4, 6), 16) }; }
+const toHex = (r, g, b) => '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+function rgbToHsl(r, g, b) { r /= 255; g /= 255; b /= 255; const max = Math.max(r, g, b), min = Math.min(r, g, b); let h = 0, s = 0; const l = (max + min) / 2; if (max !== min) { const d = max - min; s = l > .5 ? d / (2 - max - min) : d / (max + min); if (max === r) h = (g - b) / d + (g < b ? 6 : 0); else if (max === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; } return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) }; }
+function hslToRgb(h, s, l) { h = ((h % 360) + 360) % 360; s /= 100; l /= 100; const c = (1 - Math.abs(2 * l - 1)) * s; const x = c * (1 - Math.abs((h / 60) % 2 - 1)); const m = l - c / 2; let r = 0, g = 0, b = 0; if (h < 60) [r, g, b] = [c, x, 0]; else if (h < 120) [r, g, b] = [x, c, 0]; else if (h < 180) [r, g, b] = [0, c, x]; else if (h < 240) [r, g, b] = [0, x, c]; else if (h < 300) [r, g, b] = [x, 0, c]; else [r, g, b] = [c, 0, x]; return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255) }; }
+function rgbToCmyk(r, g, b) { const rr = r / 255, gg = g / 255, bb = b / 255; const k = 1 - Math.max(rr, gg, bb); if (k === 1) return { c: 0, m: 0, y: 0, k: 100 }; const c = (1 - rr - k) / (1 - k), m = (1 - gg - k) / (1 - k), y = (1 - bb - k) / (1 - k); return { c: Math.round(c * 100), m: Math.round(m * 100), y: Math.round(y * 100), k: Math.round(k * 100) }; }
+function luminance(hex) { const c = hexToRgb(hex); if (!c) return 0; const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); }
+function contrast(a, b) { const l1 = luminance(a), l2 = luminance(b); return (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05); }
+
+function launch() {
+    const app = createApp({ id: 'colorpicker', name: 'HTML Color Codes' });
+    const existing = app.window.open(); if (existing) { app.window.focus(existing.id); return; }
+    const win = app.window.create({ title: 'HTML Color Codes', icon: app.icon(), width: 1080, height: 760, minWidth: 430, minHeight: 430, content: `<div class='hc'><style>${CSS}</style><header class='hc-head'><div class='hc-top'><div class='hc-brand'><span class='hc-logo'></span>HTML Color Codes<small>picker &amp; chart</small></div><nav class='hc-nav'><button data-tab='picker' class='on'>Color Picker</button><button data-tab='chart'>Color Chart</button><button data-tab='names'>Color Names</button></nav><div class='hc-grow'></div><span class='hc-head-note'>HEX · RGB · HSL · CMYK</span></div></header><main class='hc-main'><div class='hc-wrap'><div class='hc-hero'><div><h1 data-title>Color Picker</h1><p data-sub>Pick a color, copy its codes and explore tints, shades and harmonies.</p></div><div class='hc-tabs'><button class='hc-tab on' data-tab='picker'>Picker</button><button class='hc-tab' data-tab='chart'>Chart</button><button class='hc-tab' data-tab='names'>Names</button></div></div><section data-view='picker'>${pickerHtml()}</section><section data-view='chart' hidden>${chartHtml()}</section><section data-view='names' hidden>${namesHtml()}</section></div></main><footer class='hc-status'><span class='dot'></span><span data-status>Ready</span><span class='grow'></span><span data-recent-label></span></footer></div>` });
+    const el = win.element;
+    let current = '#3B82F6';
+    let recent = [], recentTimer = 0;
+    try { recent = JSON.parse(app.files.read('recent.json') || '[]').filter(x => hexToRgb(x)).slice(0, 12); } catch { recent = []; }
+    function pickerHtml() { return `<div class='hc-picker'><div class='hc-preview-card'><div class='hc-swatch' data-swatch><span class='code' data-big-hex>#3B82F6</span></div><div class='hc-pick-row'><input type='color' class='hc-color-input' data-color value='#3B82F6' aria-label='Color picker'><input class='hc-hex' data-hex value='#3B82F6' maxlength='7' spellcheck='false' aria-label='Hex color'><button class='hc-copy' data-copy-hex>Copy</button></div></div><div class='hc-controls'><h3 class='hc-section-title'>Hue, saturation, lightness</h3><div class='hc-slider'><label>H</label><input type='range' min='0' max='360' value='217' data-h><output data-hv>217°</output></div><div class='hc-slider'><label>S</label><input type='range' min='0' max='100' value='91' data-s><output data-sv>91%</output></div><div class='hc-slider'><label>L</label><input type='range' min='0' max='100' value='60' data-l><output data-lv>60%</output></div><div class='hc-vals'><div class='hc-val'><div><b>HEX</b><span data-v-hex>#3B82F6</span></div><button class='hc-copy' data-copy='hex'>Copy</button></div><div class='hc-val'><div><b>RGB</b><span data-v-rgb>59, 130, 246</span></div><button class='hc-copy' data-copy='rgb'>Copy</button></div><div class='hc-val'><div><b>HSL</b><span data-v-hsl>217°, 91%, 60%</span></div><button class='hc-copy' data-copy='hsl'>Copy</button></div><div class='hc-val'><div><b>CMYK</b><span data-v-cmyk>76, 47, 0, 4</span></div><button class='hc-copy' data-copy='cmyk'>Copy</button></div></div><div class='hc-contrast'><div class='pair'><span class='chip' data-chip-a>Text</span><span class='chip' data-chip-b>Text</span></div><div><b data-ratio>4.5:1</b><br><span>contrast on white / black</span></div><span class='hc-aa' data-aa>AA</span></div></div></div><div class='hc-row-title'><h2>Shades &amp; tints</h2><span>Same hue, different lightness</span></div><div class='hc-swatches' data-shades></div><div class='hc-row-title'><h2>Harmonies</h2><span>Companion colors</span><span class='grow'></span><button class='hc-copy' data-random>Random color</button></div><div class='hc-harmonies' data-harmonies></div><div class='hc-row-title'><h2>Recent colors</h2><span data-recent-empty>Pick a few colors to keep them here</span></div><div class='hc-swatches' data-recent></div>`; }
+    function chartHtml() { return `<div class='hc-chart'>${NAMES.map(([n, h]) => `<button class='hc-name-card' data-color-card='${h}'><div class='chip' style='background:${h}'></div><div class='txt'><b>${esc(n)}</b><span>${h}</span></div></button>`).join('')}</div>`; }
+    function namesHtml() { return `<div class='hc-names-search'><input data-name-search placeholder='Search color names…' spellcheck='false'><span class='hc-copy' data-name-count>${NAMES.length} colors</span></div><div class='hc-chart' data-name-grid>${NAMES.map(([n, h]) => `<button class='hc-name-card' data-color-card='${h}' data-name='${esc(n.toLowerCase())}'><div class='chip' style='background:${h}'></div><div class='txt'><b>${esc(n)}</b><span>${h}</span></div></button>`).join('')}</div>`; }
+    const q = (s) => el.querySelector(s);
+    function renderRecent() { q('[data-recent]').innerHTML = recent.map(h => `<button class='hc-mini' data-color-card='${h}' title='${h}' style='background:${h}'></button>`).join(''); q('[data-recent-empty]').textContent = recent.length ? '' : 'Pick a few colors to keep them here'; q('[data-recent-label]').textContent = recent.length ? recent.length + ' recent colors' : ''; }
+    function pushRecent(h) { if (!recent.includes(h)) { recent = [h, ...recent].slice(0, 12); clearTimeout(recentTimer); recentTimer = setTimeout(() => { try { app.files.write('recent.json', JSON.stringify(recent)); } catch { /* ignore */ } }, 250); } renderRecent(); }
+    function setStatus(t) { q('[data-status]').textContent = t; }
+    function setColor(hex, source) {
+        const rgb = hexToRgb(hex); if (!rgb) return;
+        current = toHex(rgb.r, rgb.g, rgb.b);
+        const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b), cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
+        q('[data-hex]').value = current; q('[data-color]').value = current.toLowerCase();
+        q('[data-swatch]').style.background = current; q('[data-big-hex]').textContent = current;
+        q('[data-h]').value = hsl.h; q('[data-s]').value = hsl.s; q('[data-l]').value = hsl.l;
+        q('[data-hv]').textContent = hsl.h + '°'; q('[data-sv]').textContent = hsl.s + '%'; q('[data-lv]').textContent = hsl.l + '%';
+        q('[data-v-hex]').textContent = current; q('[data-v-rgb]').textContent = rgb.r + ', ' + rgb.g + ', ' + rgb.b; q('[data-v-hsl]').textContent = hsl.h + '°, ' + hsl.s + '%, ' + hsl.l + '%'; q('[data-v-cmyk]').textContent = cmyk.c + ', ' + cmyk.m + ', ' + cmyk.y + ', ' + cmyk.k;
+        q('[data-swatch]').style.color = luminance(current) > .5 ? '#111827' : '#fff';
+        q('[data-chip-a]').style.background = '#fff'; q('[data-chip-a]').style.color = current; q('[data-chip-b]').style.background = '#000'; q('[data-chip-b]').style.color = current;
+        const cr = contrast(current, '#FFFFFF'), cb = contrast(current, '#000000');
+        q('[data-ratio]').textContent = cr.toFixed(1) + ':1 / ' + cb.toFixed(1) + ':1';
+        const aa = q('[data-aa]'); aa.textContent = cr >= 4.5 ? 'AA pass' : 'AA fail'; aa.className = 'hc-aa ' + (cr >= 4.5 ? 'pass' : 'fail');
+        q('[data-shades]').innerHTML = Array.from({ length: 11 }, (_, i) => { const l = 95 - i * 9; const c = hslToRgb(hsl.h, hsl.s, l); const h = toHex(c.r, c.g, c.b); return `<button class='hc-mini' data-color-card='${h}' title='${h}' style='background:${h}'></button>`; }).join('');
+        const harmonies = [['Complementary', (hsl.h + 180) % 360], ['Analogous', (hsl.h + 30) % 360], ['Triadic', (hsl.h + 120) % 360], ['Split', (hsl.h + 150) % 360]];
+        q('[data-harmonies]').innerHTML = harmonies.map(([n, h]) => { const c = hslToRgb(h, hsl.s, hsl.l); const hx = toHex(c.r, c.g, c.b); return `<button class='hc-harmony' data-color-card='${hx}' style='text-align:left;cursor:pointer'><div class='bar' style='background:${hx}'></div><b>${n}</b><span>${hx}</span></button>`; }).join('');
+        if (source !== 'load' && source !== 'hsl' && source !== 'color') pushRecent(current); else renderRecent();
     }
-
-    function isNoticeDismissed() {
-        try {
-            const raw = FileSystem.readFile(NOTICE_PATH);
-            if (raw) return !!JSON.parse(raw).dismissed;
-        } catch (e) { /* fall through */ }
-        return false;
+    function setView(v) {
+        el.querySelectorAll('[data-view]').forEach(s => s.hidden = s.dataset.view !== v);
+        el.querySelectorAll('.hc-nav button,.hc-tab').forEach(b => b.classList.toggle('on', b.dataset.tab === v));
+        const titles = { picker: ['Color Picker', 'Pick a color, copy its codes and explore tints, shades and harmonies.'], chart: ['Color Chart', 'Every common CSS named color at a glance.'], names: ['Color Names', 'Search the named colors and jump back to the picker.'] };
+        q('[data-title]').textContent = titles[v][0]; q('[data-sub]').textContent = titles[v][1];
+        el.querySelector('.hc-main').scrollTop = 0;
     }
+    async function copy(v) { try { await app.clipboard.writeText(v); setStatus('Copied ' + v); } catch { setStatus('Clipboard access was blocked'); } }
+    function valFor(kind) { const rgb = hexToRgb(current); if (kind === 'hex') return current; if (kind === 'rgb') return 'rgb(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')'; if (kind === 'hsl') { const h = rgbToHsl(rgb.r, rgb.g, rgb.b); return 'hsl(' + h.h + ', ' + h.s + '%, ' + h.l + '%)'; } const c = rgbToCmyk(rgb.r, rgb.g, rgb.b); return 'cmyk(' + c.c + '%, ' + c.m + '%, ' + c.y + '%, ' + c.k + '%)'; }
+    el.addEventListener('input', (e) => {
+        const t = e.target;
+        if (t.matches('[data-h]') || t.matches('[data-s]') || t.matches('[data-l]')) { const h = +q('[data-h]').value, s = +q('[data-s]').value, l = +q('[data-l]').value; const c = hslToRgb(h, s, l); setColor(toHex(c.r, c.g, c.b), 'hsl'); }
+        else if (t.matches('[data-color]')) setColor(t.value, 'color');
+        else if (t.matches('[data-name-search]')) { const term = t.value.trim().toLowerCase(); el.querySelectorAll('[data-name-grid] .hc-name-card').forEach(card => card.hidden = !!term && !card.dataset.name.includes(term)); }
+    });
+    el.addEventListener('change', (e) => { if (e.target.matches('[data-hex]')) { let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (hexToRgb(v)) setColor(v, 'hex'); else { e.target.value = current; setStatus('Enter a 3 or 6 digit hex color'); } } else if (e.target.matches('[data-color]')) setColor(e.target.value, 'color-commit'); else if (e.target.matches('[data-h],[data-s],[data-l]')) setColor(current, 'slider-commit'); });
+    el.addEventListener('keydown', (e) => { if (e.target.matches('[data-hex]') && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+    el.addEventListener('click', (e) => {
+        const tab = e.target.closest('[data-tab]'); if (tab) { setView(tab.dataset.tab); return; }
+        const card = e.target.closest('[data-color-card]'); if (card) { setColor(card.dataset.colorCard, 'card'); if (q('[data-view="picker"]').hidden) setView('picker'); return; }
+        if (e.target.closest('[data-random]')) { const h = Math.floor(Math.random() * 360), s = 55 + Math.floor(Math.random() * 35), l = 40 + Math.floor(Math.random() * 28); const c = hslToRgb(h, s, l); setColor(toHex(c.r, c.g, c.b), 'random'); return; }
+        if (e.target.closest('[data-copy-hex]')) { copy(current); return; }
+        const cp = e.target.closest('[data-copy]'); if (cp) { copy(valFor(cp.dataset.copy)); return; }
+    });
+    setColor(current, 'load'); recent = recent.slice(0, 12);
+    app.lifecycle.onWindowClose(win.id, () => { clearTimeout(recentTimer); try { app.files.write('recent.json', JSON.stringify(recent)); } catch { /* ignore */ } });
+}
 
-    function setNoticeDismissed(v) {
-        try {
-            ensureDataDir();
-            const json = JSON.stringify({ dismissed: !!v });
-            if (FileSystem.itemExists(NOTICE_PATH)) {
-                FileSystem.writeFile(NOTICE_PATH, json);
-            } else {
-                FileSystem.createFile(DATA_PATH(), 'notice.json', json, 'json');
-            }
-        } catch (e) { /* noop */ }
-    }
-
-    function platformMessage() {
-        const ua = (typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '');
-        const isIOS = /iPad|iPhone|iPod/.test(ua) || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        const isAndroid = /Android/i.test(ua);
-        if (isIOS) {
-            return 'iOS devices cannot display embedded sites that send X-Frame-Options or CSP headers blocking embedding, so this view may stay blank. Use a desktop browser with the extension helper instead.';
-        }
-        if (isAndroid) {
-            return 'Android browsers that do not support extensions cannot unblock embedded sites. Install a browser that supports extensions, then reopen its extension popup to enable embedding.';
-        }
-        return 'Some sites block embedding with X-Frame-Options or CSP headers. On desktop, install the helper extension from the Browser app (menu -> Recommended Extension) and those sites will load.';
-    }
-
-    function getContent() {
-        return `
-            <div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:#1e1e1e;">
-                <iframe title="HTML Color Codes" allow="autoplay; fullscreen; clipboard-write" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" style="flex:1 1 0%;width:100%;height:100%;min-height:0;min-width:0;display:block;border:none;background:#1e1e1e;" src="${APP_URL}"></iframe>
-            </div>
-        `;
-    }
-
-    function launch() {
-        const win = WindowManager.createWindow('colorpicker', 'HTML Color Codes', icon, getContent(), {
-            width: 1000, height: 650, minWidth: 480, minHeight: 360
-        });
-        if (!isNoticeDismissed()) {
-            setNoticeDismissed(true);
-            try { Popup.info('Embedded site notice', platformMessage()); } catch (e) { /* noop */ }
-        }
-    }
-
-    return { launch };
-})();
-
-export default Colorpicker;
+export default { launch };

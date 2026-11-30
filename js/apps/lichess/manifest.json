@@ -3,7 +3,7 @@
   "id": "lichess",
   "uuid": "1d24c661-292f-42bf-b4be-954a47297d4c",
   "name": "Lichess",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],
@@ -15,26 +15,26 @@
     "category": "Games",
     "rating": 4.3,
     "reviews": 1459,
-    "description": "Lichess web tool for Windows 12. Open the real Lichess service in an embedded window.",
+    "description": "Native Lichess client for Windows 12: play pass-and-play chess with a full legal-move engine, solve the daily puzzle, follow live Lichess TV and look up players.",
     "features": [
-      "Real Lichess web app",
-      "Embedded web view",
-      "Open in OS window",
-      "One-time embedding notice"
+      "Complete local chess engine with legal moves, castling, en passant and promotion",
+      "Pass-and-play games with 3, 5 or 10 minute clocks, undo and board flip",
+      "Daily Lichess puzzle with move-by-move validation",
+      "Live Lichess TV with real games, players and clocks",
+      "Player lookup by Lichess username"
     ],
     "screenshots": [
       {
-        "bg": "#FFC107",
-        "text": "Lichess web client"
+        "bg": "#161512",
+        "text": "Play chess on Lichess"
       },
       {
-        "bg": "#1e1e1e",
-        "text": "Lichess in Windows 12"
+        "bg": "linear-gradient(135deg, #312e2b, #161512)",
+        "text": "Live Lichess TV"
       }
     ],
     "size": "1 MB",
     "ageRating": "13+"
   },
-  "icon": "assets/icon.png",
-  "iframe-app": true
+  "icon": "assets/icon.png"
 }

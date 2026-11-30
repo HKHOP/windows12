@@ -3,38 +3,35 @@
   "id": "jsonformatter",
   "uuid": "db653d85-6a21-423e-a7d4-62eee7b08e7a",
   "name": "JSON Formatter",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],
-  "permissions": [
-    "network"
-  ],
   "store": {
     "developer": "jsonformatter.org",
     "category": "Developer Tools",
     "rating": 4.7,
     "reviews": 1681,
-    "description": "JSON Formatter web tool for Windows 12. Open the real JSON Formatter service in an embedded window.",
+    "description": "Native JSON Formatter for Windows 12. Format, minify and validate JSON with syntax highlighting, line numbers and a collapsible tree view — entirely on this device.",
     "features": [
-      "Real JSON Formatter web app",
-      "Embedded web view",
-      "Open in OS window",
-      "One-time embedding notice"
+      "Format, minify and validate JSON",
+      "Syntax highlighting with line numbers",
+      "Collapsible tree view for objects and arrays",
+      "Sort keys and copy the formatted output",
+      "Clear line and column errors"
     ],
     "screenshots": [
       {
-        "bg": "#F7DF1E",
-        "text": "JSON Formatter web client"
+        "bg": "#1b2537",
+        "text": "Format and validate JSON"
       },
       {
-        "bg": "#1e1e1e",
-        "text": "JSON Formatter in Windows 12"
+        "bg": "linear-gradient(135deg, #0f172a, #1b2537)",
+        "text": "Tree view and syntax highlighting"
       }
     ],
     "size": "1 MB",
     "ageRating": "3+"
   },
-  "icon": "assets/icon.png",
-  "iframe-app": true
+  "icon": "assets/icon.png"
 }

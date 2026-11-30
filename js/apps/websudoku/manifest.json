@@ -3,38 +3,35 @@
   "id": "websudoku",
   "uuid": "e2d97afc-6e21-40b1-b2a6-c4d57fbdee84",
   "name": "Web Sudoku",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],
-  "permissions": [
-    "network"
-  ],
   "store": {
     "developer": "Web Sudoku",
     "category": "Games",
     "rating": 4.4,
     "reviews": 1533,
-    "description": "Web Sudoku web tool for Windows 12. Open the real Web Sudoku service in an embedded window.",
+    "description": "Native Web Sudoku for Windows 12 with locally generated unique puzzles, four difficulty levels, notes, undo and a pause timer. No network connection needed.",
     "features": [
-      "Real Web Sudoku web app",
-      "Embedded web view",
-      "Open in OS window",
-      "One-time embedding notice"
+      "Four difficulties with locally generated, unique-solution puzzles",
+      "Notes, undo, erase and full keyboard controls",
+      "Pause and resume with a live timer",
+      "Mistake-free completion with a solved overlay",
+      "Progress saves automatically between launches"
     ],
     "screenshots": [
       {
-        "bg": "#2196F3",
-        "text": "Web Sudoku web client"
+        "bg": "#2b7de9",
+        "text": "Classic sudoku board"
       },
       {
-        "bg": "#1e1e1e",
-        "text": "Web Sudoku in Windows 12"
+        "bg": "linear-gradient(135deg, #123b73, #2b7de9)",
+        "text": "Notes and number pad"
       }
     ],
     "size": "1 MB",
     "ageRating": "13+"
   },
-  "icon": "assets/icon.png",
-  "iframe-app": true
+  "icon": "assets/icon.png"
 }

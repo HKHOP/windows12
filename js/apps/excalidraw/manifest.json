@@ -3,38 +3,35 @@
   "id": "excalidraw",
   "uuid": "449e5b88-94bc-4b3c-bd1c-1737ddac9bc8",
   "name": "Excalidraw",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "distribution": "store",
   "entry": "main.js",
   "associations": [],
-  "permissions": [
-    "network"
-  ],
   "store": {
     "developer": "Excalidraw",
     "category": "Design & Creativity",
     "rating": 4.5,
     "reviews": 1570,
-    "description": "Excalidraw web tool for Windows 12. Open the real Excalidraw service in an embedded window.",
+    "description": "Native Excalidraw-style whiteboard for Windows 12. Sketch hand-drawn shapes, arrows, freehand strokes and text on an infinite canvas, then export the result as a PNG.",
     "features": [
-      "Real Excalidraw web app",
-      "Embedded web view",
-      "Open in OS window",
-      "One-time embedding notice"
+      "Hand-drawn rectangles, diamonds, ellipses, arrows, lines and freehand strokes",
+      "Text, fill styles, stroke widths, layers and an eraser",
+      "Pan, zoom, resize and export the drawing as PNG",
+      "The drawing is saved locally and restored on launch",
+      "Keyboard shortcuts for tools, undo, redo and delete"
     ],
     "screenshots": [
       {
         "bg": "#6965DB",
-        "text": "Excalidraw web client"
+        "text": "Sketch ideas on an infinite canvas"
       },
       {
-        "bg": "#1e1e1e",
-        "text": "Excalidraw in Windows 12"
+        "bg": "linear-gradient(135deg, #4a47a3, #1e1e2e)",
+        "text": "Hand-drawn shapes and text"
       }
     ],
     "size": "1 MB",
     "ageRating": "3+"
   },
-  "icon": "assets/icon.png",
-  "iframe-app": true
+  "icon": "assets/icon.png"
 }
