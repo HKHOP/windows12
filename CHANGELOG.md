@@ -4,6 +4,18 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.23.0] - 2026-11-29
+
+### Added
+- **Words is now a full word processor.** The rebuilt app adds a Microsoft Word-style ribbon, rich formatting, tables with row and column controls, links, images, movable shapes, page breaks, a generated table of contents, page setup, print/PDF output, find and replace, word count, spellcheck, read-only and focus modes, zoomable pages, recent documents and autosave recovery. *(Words 2.0.0.)*
+- **Real document interchange.** Words can open and save Word-compatible `.docx` files, plus HTML, Markdown and plain text. The DOCX reader handles compressed Microsoft Word archives, headings, paragraphs, lists, tables, links and embedded pictures; the writer produces a valid OOXML package with styles, numbering, relationships and media.
+
+### Changed
+- **Words now has a Microsoft-inspired icon and Store listing.** It also registers as the handler for `.docx` and `.txt` documents, and its homepage text explains the new editing and export capabilities.
+
+### Fixed
+- Replaced the placeholder Words editor and unreliable document handling with a native page-based editor that preserves formatting, page setup and floating objects when reopening saved documents.
+
 ## [15.22.1] - 2026-11-29
 
 ### Fixed
