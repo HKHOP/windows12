@@ -1,37 +1,44 @@
 {
-    "manifestVersion": 1,
-    "id": "words",
-    "uuid": "4b2c391f-9c8b-4560-b461-cd7369c24763",
-    "name": "Words",
-    "version": "1.0.1",
-    "distribution": "store",
-    "entry": "main.js",
-    "associations": [],
-  "permissions": ["filesystem"],
-    "store": {
-        "developer": "Windows 12",
-        "category": "Productivity",
-        "rating": "4.7",
-        "reviews": "1,567",
-        "description": "A rich text word processor with formatting toolbar, tables, links, and print support. Create and edit documents with ease.",
-        "features": [
-            "Rich text formatting",
-            "Table creation and editing",
-            "Hyperlink support",
-            "Print and export",
-            "Formatting toolbar"
-        ],
-        "screenshots": [
-            {
-                "bg": "linear-gradient(135deg, #3b82f6, #60a5fa)",
-                "text": "Document Editor"
-            },
-            {
-                "bg": "linear-gradient(135deg, #60a5fa, #3b82f6)",
-                "text": "Formatting Tools"
-            }
-        ],
-        "size": "2 MB",
-        "ageRating": "3+"
-    }
+  "manifestVersion": 1,
+  "id": "words",
+  "uuid": "4b2c391f-9c8b-4560-b461-cd7369c24763",
+  "name": "Words",
+  "version": "2.0.0",
+  "distribution": "store",
+  "entry": "main.js",
+  "associations": ["docx", "txt"],
+  "permissions": [
+    "filesystem"
+  ],
+  "store": {
+    "developer": "Windows 12",
+    "category": "Productivity",
+    "rating": "4.8",
+    "reviews": "1,742",
+    "description": "A full word processor for everyday writing. Format with a Word-style ribbon, build tables and lists, drop in pictures and shapes, add a table of contents, track word counts, and save real .docx files, web pages, Markdown, or plain text.",
+    "features": [
+      "Word-style ribbon with Home, Insert, Layout, References, Review and View tabs",
+      "Real .docx import and export, plus HTML, Markdown and plain text",
+      "Tables with row and column editing, links, pictures and floating shapes",
+      "Table of contents, page sizes, margins, page colour and print/PDF",
+      "Find and replace, word count, spellcheck, focus mode and read-only view",
+      "Zoomable page with ruler, autosave recovery and recent documents"
+    ],
+    "screenshots": [
+      {
+        "bg": "linear-gradient(135deg, #2b579a, #4a7ebb)",
+        "text": "The Word-style ribbon"
+      },
+      {
+        "bg": "linear-gradient(135deg, #3b82f6, #1f4276)",
+        "text": "Pages, tables and pictures"
+      },
+      {
+        "bg": "linear-gradient(135deg, #5b8fd6, #2b579a)",
+        "text": "Save real .docx files"
+      }
+    ],
+    "size": "2.5 MB",
+    "ageRating": "3+"
+  }
 }
