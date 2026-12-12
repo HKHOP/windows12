@@ -1474,6 +1474,43 @@ check('Words applies columns and paragraph spacing as document settings', wordsS
     && wordsSrc.includes('data-paraspacing') && wordsSrc.includes('function applyBlockStyle')
     && wordsSrc.includes('editor.dataset.columns'));
 
+const sledgeSrc = readApp('sledgePoint', 'main.js');
+const sledgeDocSrc = readApp('sledgePoint', 'scripts/doc.js');
+check('Sledge Point opens files via the association entry point', sledgeSrc.includes('async function open(path, content)')
+    && sledgeSrc.includes('export default { launch, open };')
+    && sledgeSrc.includes('await loadDocFromPath(state, path)'));
+check('Sledge Point saves in place and creates only when missing', sledgeSrc.includes('FileSystem.itemExists(path)')
+    && sledgeSrc.includes('FileSystem.createFile(parent, name, data')
+    && sledgeSrc.includes('[...picked.path, picked.fullName]')
+    && sledgeSrc.includes("WindowManager.setTitle(state.win.id"));
+check('Sledge Point guards unsaved changes on close and new/open', sledgeSrc.includes("WindowManager.addWindowCloseHook(win.id, () => confirmDiscard(state, 'closing'))")
+    && sledgeSrc.includes('async function confirmDiscard')
+    && sledgeSrc.includes("await confirmDiscard(state, 'opening another presentation')"));
+check('Sledge Point inserts pictures as blobs via the file picker', sledgeSrc.includes('FileSystem.readFileBlob(picked[0])')
+    && sledgeSrc.includes('r.readAsDataURL(blob)')
+    && sledgeSrc.includes('FilePicker.open({'));
+check('Sledge Point eraser removes drawn paths by distance', sledgeSrc.includes('function distToPolyline')
+    && sledgeSrc.includes('distToPolyline(x, y, pts) > 18')
+    && sledgeSrc.includes("state.tool === 'erase'"));
+check('Sledge Point has layouts, themes, slide sizes and hidden slides', sledgeDocSrc.includes('export function layoutElements')
+    && sledgeDocSrc.includes('export const THEMES') && sledgeDocSrc.includes('export const SIZES')
+    && sledgeSrc.includes("case 'hideSlide':") && sledgeSrc.includes('thumbHTML'));
+check('Sledge Point speaker notes are editable and persisted on the slide', sledgeSrc.includes('data-role="notes"')
+    && sledgeSrc.includes('state.slide.notes = state.notesEl.value')
+    && sledgeDocSrc.includes('notes:'));
+check('Sledge Point has undo/redo history and keyboard shortcuts', sledgeSrc.includes('function pushHistory(state)')
+    && sledgeSrc.includes('state.undoStack') && sledgeSrc.includes("mod && k === 's'")
+    && sledgeSrc.includes("e.key === 'Delete'") && sledgeSrc.includes('ArrowLeft'));
+check('Sledge Point presenter honours hidden slides, loop and fullscreen safely', sledgeSrc.includes('.filter((i) => !state.doc.slides[i].hidden)')
+    && sledgeSrc.includes('else if (state.loop)')
+    && sledgeSrc.includes('rootEl.requestFullscreen?.()'));
+check('Sledge Point stage scales to the document size, not the canvas box', sledgeSrc.includes('stage.style.transform = `scale(${state.viewScale})`')
+    && sledgeSrc.includes('state.viewScale = Math.max(0.05, state.fitScale * state.scale)')
+    && sledgeDocSrc.includes('cqw'));
+check('Sledge Point exports use the document size', sledgeSrc.includes('buildHtmlExport(state.doc)')
+    && sledgeSrc.includes('buildSvgExport(state.doc, state.doc.activeSlide)')
+    && sledgeDocSrc.includes('viewBox="0 0 ${cw} ${ch}"'));
+
 console.log('\n----------------------------------------');
 console.log(`passed ${passed}, failed ${failures.length}`);
 if (failures.length > 0) {
