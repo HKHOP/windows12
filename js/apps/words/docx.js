@@ -198,9 +198,7 @@ function tableXml(table, links) {
     const cells = [...row.children].filter(c => ['td', 'th'].includes(c.tagName.toLowerCase()));
     const cellsXml = cells.map(cell => {
       const blocks = [];
-      for (const child of [...cell.children]) {
-        if (['p', 'h1', 'h2', 'h3', 'h4', 'blockquote', 'div'].includes(child.tagName.toLowerCase())) blocks.push(paragraphXml(child, { links }));
-      }
+      blockNodes(cell, blocks, links);
       if (!blocks.length) blocks.push(`<w:p><w:r><w:t>${escXml(cell.textContent || '')}</w:t></w:r></w:p>`);
       const shade = cell.tagName.toLowerCase() === 'th' ? '<w:shd w:val="clear" w:color="auto" w:fill="D9E2F3"/>' : '';
       return `<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>${shade}</w:tcPr>${blocks.join('')}</w:tc>`;
@@ -214,10 +212,33 @@ function pageBreakXml() {
   return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
 }
 
+const INLINE_TAGS = new Set(['span', 'b', 'strong', 'i', 'em', 'u', 's', 'strike', 'del', 'sup', 'sub', 'a', 'font', 'mark', 'br', 'img', 'code', 'small', 'big', 'tt', 'abbr', 'cite', 'q', 'time', 'kbd', 'samp', 'var', 'bdi', 'bdo', 'data', 'dfn', 'ins', 'ruby', 'wbr']);
+
 function blockNodes(container, out, links) {
+  const doc = container.ownerDocument;
+  // Consecutive bare text / inline nodes form a paragraph of their own,
+  // styled by their parent element. This is the shape a contenteditable
+  // produces per typed line (<div>line</div> in Chrome, bare runs after
+  // pastes) — walking only element children would silently drop it all.
+  const flush = (parent, pending) => {
+    if (!pending.length) return;
+    const meaningful = pending.some(n => n.nodeType === 3 ? String(n.nodeValue || '').trim() !== '' : n.nodeType === 1);
+    if (!meaningful) { pending.length = 0; return; }
+    const p = doc.createElement('p');
+    const style = parent.getAttribute ? parent.getAttribute('style') : null;
+    if (style) p.setAttribute('style', style);
+    for (const n of pending) p.appendChild(n);
+    pending.length = 0;
+    out.push(paragraphXml(p, { links }));
+  };
   const walk = parent => {
-    for (const node of [...parent.children]) {
+    const pending = [];
+    for (const node of [...parent.childNodes]) {
+      if (node.nodeType === 3) { pending.push(node); continue; }
+      if (node.nodeType !== 1) continue;
       const tag = node.tagName.toLowerCase();
+      if (INLINE_TAGS.has(tag)) { pending.push(node); continue; }
+      flush(parent, pending);
       if (tag === 'p' || tag === 'h1' || tag === 'h2' || tag === 'h3' || tag === 'h4' || tag === 'blockquote') out.push(paragraphXml(node, { links }));
       else if (tag === 'ul' || tag === 'ol') listXml(node, 0, out, links);
       else if (tag === 'table') out.push(tableXml(node, links));
@@ -226,8 +247,10 @@ function blockNodes(container, out, links) {
         const code = node.textContent || '';
         out.push(`<w:p><w:pPr><w:pStyle w:val="Code"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">${escXml(code)}</w:t></w:r></w:p>`);
       }
-      else if (tag === 'div' || tag === 'section' || tag === 'article' || tag === 'nav') walk(node);
+      else if (tag === 'script' || tag === 'style' || tag === 'head' || tag === 'title' || tag === 'meta' || tag === 'link') continue;
+      else walk(node);
     }
+    flush(parent, pending);
   };
   walk(container);
 }

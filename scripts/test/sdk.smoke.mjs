@@ -1464,6 +1464,10 @@ check('Words tables merge, split and shade cells from the menu', wordsSrc.includ
 check('Words opens files via the association entry point', wordsSrc.includes('async function open(path)')
     && wordsSrc.includes('export default { launch, open };')
     && wordsSrc.includes('await loadPath(win, path)'));
+check('Words DOCX writer keeps contenteditable div-lines and bare inline runs', wordsDocxSrc.includes("doc.createElement('p')")
+    && wordsDocxSrc.includes('const flush = (parent, pending)')
+    && wordsDocxSrc.includes('INLINE_TAGS')
+    && wordsDocxSrc.includes('blockNodes(cell, blocks, links)'));
 check('Words DOCX writer strips XML-invalid characters and escapes quotes in attributes', wordsDocxSrc.includes('\\u0000-\\u0008')
     && wordsDocxSrc.includes(`replace(/"/g, '&quot;')`));
 check('Words applies columns and paragraph spacing as document settings', wordsSrc.includes('data-columns')
