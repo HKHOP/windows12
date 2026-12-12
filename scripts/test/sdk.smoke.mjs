@@ -1461,6 +1461,11 @@ check('Words headers/footers persist and print', wordsSrc.includes('function col
 check('Words tables merge, split and shade cells from the menu', wordsSrc.includes("'mergeRight'")
     && wordsSrc.includes("'splitCell'") && wordsSrc.includes('function shadeCell')
     && wordsSrc.includes('Merge with cell to the right'));
+check('Words opens files via the association entry point', wordsSrc.includes('async function open(path)')
+    && wordsSrc.includes('export default { launch, open };')
+    && wordsSrc.includes('await loadPath(win, path)'));
+check('Words DOCX writer strips XML-invalid characters and escapes quotes in attributes', wordsDocxSrc.includes('\\u0000-\\u0008')
+    && wordsDocxSrc.includes(`replace(/"/g, '&quot;')`));
 check('Words applies columns and paragraph spacing as document settings', wordsSrc.includes('data-columns')
     && wordsSrc.includes('data-paraspacing') && wordsSrc.includes('function applyBlockStyle')
     && wordsSrc.includes('editor.dataset.columns'));

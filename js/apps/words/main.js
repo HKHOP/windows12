@@ -796,7 +796,7 @@ function content() {
   </div>`;
 }
 
-function launch() {
+function launchWindow() {
   const existing = WindowManager.getWindowsByApp(APP_ID).find(w => w.element?.querySelector('.words-root'));
   if (existing) { WindowManager.focusWindow(existing.id); return existing; }
   const win = WindowManager.createWindow(APP_ID, 'Untitled document - Words', icon, content(), { width: 1180, height: 820, minWidth: 520, minHeight: 460, saveState: true });
@@ -810,6 +810,30 @@ function launch() {
     clearDraft();
     return true;
   });
+  return win;
+}
+
+// File-association entry point (appLoader passes (path, content)). The
+// content is ignored on purpose: for blob-backed files like .docx it is a
+// throwaway object URL, and loadPath reads the file itself either way.
+async function openDocumentPath(win, path) {
+  const answer = await promptSave(win, 'before opening another document');
+  if (answer === 'cancel') return false;
+  if (answer === 'save' && !(await saveDocument(win, false))) return false;
+  await loadPath(win, path);
+  return true;
+}
+
+async function open(path) {
+  const win = launchWindow();
+  if (win && Array.isArray(path) && path.length) await openDocumentPath(win, path);
+  return win;
+}
+
+async function launch(options) {
+  const win = launchWindow();
+  const openPath = Array.isArray(options) ? options : (options && Array.isArray(options.path) ? options.path : null);
+  if (win && openPath && openPath.length) await openDocumentPath(win, openPath);
   return win;
 }
 
@@ -2407,4 +2431,4 @@ function wireWindow(win) {
   initialize().catch(error => Popup.error('Words', error?.message || 'The document could not be prepared.'));
 }
 
-export default { launch };
+export default { launch, open };
