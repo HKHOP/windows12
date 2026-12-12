@@ -4,6 +4,18 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.25.0] - 2026-12-12
+
+### Added
+- **Words gains headers, footers and page numbers.** Insert > Header & Footer toggles an editable header/footer in the page margins; page-number and total-pages fields can be dropped into the header, footer or body and stay updated (grey field shading, like Word). Headers and footers are real `header1.xml`/`footer1.xml` parts in `.docx` files — fields included — and round-trip on import. *(Words 2.1.0.)*
+- **More Word layout and formatting in Words.** Multi-column page layouts (1–3 columns, Layout tab), paragraph spacing-after presets, subscript/superscript (ribbon, context menu and Ctrl+= / Ctrl+Shift+=), grow/shrink font, change case (sentence, lower, upper, title — menu or right-click, word-at-caret included), insertable text boxes, and table cell merge, split and shading from the cell menu. Paragraph spacing, line height and vertical alignment now survive `.docx` export/import too.
+
+### Changed
+- **Words' ribbon icons are bigger and no longer float.** The groups spread their controls with `space-between` inside a fixed-height panel, leaving a large empty gap under the small icons; panels now size to their content, controls centre vertically, tools grew from 27 px/16 px glyphs to 30 px/19 px, Font and Paragraph became two tidy rows, and Paste is a large Word-style button with Cut/Copy stacked beside it.
+
+### Fixed
+- Inserting a link with empty display text no longer throws (it assigned to a `const`), and table row/column edits from the right-click menu now mark the document dirty so the save prompt and autosave see them.
+
 ## [15.24.0] - 2026-12-12
 
 ### Added
