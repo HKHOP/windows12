@@ -4,6 +4,12 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.25.1] - 2026-12-12
+
+### Fixed
+- **Words can open `.docx` files again.** Words declared `docx`/`txt` file associations but never exported the `open()` handler the shell calls for them, so double-clicking a document (or Open With → Words) loaded the app and silently did nothing. Words now opens the file it was handed — prompting about unsaved changes exactly like File > Open — whether it was double-clicked, opened from the Open With dialog, or passed a path at launch. *(Words 2.1.1.)*
+- **Words' own `.docx` output is harder to break.** The DOCX writer now strips XML-invalid control characters (they can arrive via pasted text and previously made the whole part unparseable on re-open) and escapes double quotes in attribute values. Page-number fields now come back as live fields on import instead of the static digit they were saved with, and inserted links are written as real hyperlinks so they stay clickable after a save/reopen round-trip.
+
 ## [15.25.0] - 2026-12-12
 
 ### Added
