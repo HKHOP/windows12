@@ -4,6 +4,11 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.25.2] - 2026-12-12
+
+### Fixed
+- **Words no longer loses most of a document when saving as `.docx`.** The DOCX writer only kept content wrapped in block elements (`<p>`, headings, lists, tables); the editor stores each typed line as a `<div>` of bare text and inline markup, so ordinary typed lines were silently dropped on save — only `<p>`-wrapped lines and the header/footer survived a reopen. Bare text and inline runs now become paragraphs (keeping the parent line's alignment and styling), unknown container elements recurse instead of dropping their subtree, and table cells use the same path. *(Words 2.1.2.)*
+
 ## [15.25.1] - 2026-12-12
 
 ### Fixed
