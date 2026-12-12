@@ -80,8 +80,8 @@ function styleOf(node) {
     size: s.fontSize ? Math.round((parseFloat(s.fontSize) || 0) / 1.3333 * 2) : (sizeAttr ? Math.max(8, Math.min(72, sizeAttr + 8)) * 2 : 0),
     font: String(s.fontFamily || faceAttr || '').split(',')[0].replace(/['"]/g, '').trim(),
     shade: /^#[0-9a-f]{6}$/i.test(s.backgroundColor || '') ? s.backgroundColor.slice(1).toUpperCase() : '',
-    sup: false,
-    sub: false,
+    sup: s.verticalAlign === 'super',
+    sub: s.verticalAlign === 'sub',
   };
 }
 
@@ -119,15 +119,21 @@ function inlineNodes(node, st, out) {
     if (tag === 'ul' || tag === 'ol' || tag === 'table' || tag === 'tbody' || tag === 'tr' || tag === 'td' || tag === 'th') continue;
  if (tag === 'img') continue;
     const next = { ...st };
+    if (tag === 'span' || tag === 'font' || tag === 'mark') Object.assign(next, styleOf(child));
     if (tag === 'b' || tag === 'strong') next.bold = true;
     if (tag === 'i' || tag === 'em') next.italic = true;
     if (tag === 'u') next.underline = true;
     if (tag === 's' || tag === 'strike' || tag === 'del') next.strike = true;
-    if (tag === 'sup') next.sup = true;
-    if (tag === 'sub') next.sub = true;
+    if (tag === 'sup') { next.sup = true; next.sub = false; }
+    if (tag === 'sub') { next.sub = true; next.sup = false; }
     if (tag === 'a') next.underline = true;
-    if (tag === 'span' || tag === 'font' || tag === 'mark') Object.assign(next, styleOf(child));
     if (tag === 'mark') next.shade = 'FFF59D';
+    if (tag === 'span' && child.classList.contains('words-field')) {
+      const instr = { page: 'PAGE', numpages: 'NUMPAGES', date: 'DATE' }[child.dataset.field || ''] || 'PAGE';
+      const rPr = runProps(next);
+      out.push(`<w:r>${rPr}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${rPr}<w:instrText xml:space="preserve"> ${instr} </w:instrText></w:r><w:r>${rPr}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${rPr}<w:t xml:space="preserve">${escXml(child.textContent || '1')}</w:t></w:r><w:r>${rPr}<w:fldChar w:fldCharType="end"/></w:r>`);
+      continue;
+    }
     inlineNodes(child, next, out);
   }
 }
@@ -145,6 +151,16 @@ function paragraphXml(node, options = {}) {
   if (['left', 'center', 'right', 'justify'].includes(align)) props.push(`<w:jc w:val="${align === 'justify' ? 'both' : align}"/>`);
   const indent = parseFloat(node.style?.paddingLeft || node.style?.marginLeft);
   if (indent > 0) props.push(`<w:ind w:left="${Math.round(indent * 15)}"/>`);
+  const marginTop = parseFloat(node.style?.marginTop) || 0;
+  const marginBottom = parseFloat(node.style?.marginBottom) || 0;
+  const lineHeight = parseFloat(node.style?.lineHeight) || 0;
+  if (marginTop > 0 || marginBottom > 0 || lineHeight > 0) {
+    const bits = [];
+    if (marginTop > 0) bits.push(`w:before="${Math.round(marginTop * 15)}"`);
+    if (marginBottom > 0) bits.push(`w:after="${Math.round(marginBottom * 15)}"`);
+    if (lineHeight > 0) bits.push(`w:line="${Math.round(lineHeight * 240)}" w:lineRule="auto"`);
+    props.push(`<w:spacing ${bits.join(' ')}/>`);
+  }
   const runs = [];
   inlineNodes(node, {}, runs);
   return `<w:p>${props.length ? `<w:pPr>${props.join('')}</w:pPr>` : ''}${runs.join('') || '<w:r><w:t></w:t></w:r>'}</w:p>`;
@@ -203,7 +219,7 @@ function blockNodes(container, out) {
   walk(container);
 }
 
-function sectionXml(page = {}) {
+function sectionXml(page = {}, refs = '') {
   const width = Number(page.width) || 816;
   const height = Number(page.height) || 1056;
   const landscape = width > height;
@@ -211,7 +227,7 @@ function sectionXml(page = {}) {
   const right = Number(page.marginR) || 96;
   const top = Number(page.marginT) || 96;
   const bottom = Number(page.marginB) || 96;
-  return `<w:sectPr><w:pgSz w:w="${Math.round(width * 15)}" w:h="${Math.round(height * 15)}"${landscape ? ' w:orient="landscape"' : ''}/><w:pgMar w:top="${Math.round(top * 15)}" w:right="${Math.round(right * 15)}" w:bottom="${Math.round(bottom * 15)}" w:left="${Math.round(left * 15)}" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>`;
+  return `<w:sectPr>${refs}<w:pgSz w:w="${Math.round(width * 15)}" w:h="${Math.round(height * 15)}"${landscape ? ' w:orient="landscape"' : ''}/><w:pgMar w:top="${Math.round(top * 15)}" w:right="${Math.round(right * 15)}" w:bottom="${Math.round(bottom * 15)}" w:left="${Math.round(left * 15)}" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>`;
 }
 
 const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp', webp: 'image/webp', svg: 'image/svg+xml' };
@@ -239,7 +255,21 @@ function floatingImageXml(image, target, id) {
   return `<w:p><w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${x}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${y}</wp:posOffset></wp:positionV><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${id}" name="Picture ${id}" descr="${alt}"/><a:graphic xmlns:a="${A}"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="Picture ${id}" descr="${alt}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${target}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>`;
 }
 
-export function makeDocx({ title = 'Document', html = '', page = {}, images = [] } = {}) {
+function hfXml(html, rootTag) {
+  const blocks = [];
+  try {
+    const doc = new DOMParser().parseFromString(`<div>${html || ''}</div>`, 'text/html');
+    const holder = doc.body.firstElementChild;
+    blockNodes(holder, blocks);
+    if (!blocks.length && (holder.textContent || '').trim()) {
+      blocks.push(`<w:p><w:r><w:t xml:space="preserve">${escXml(holder.textContent)}</w:t></w:r></w:p>`);
+    }
+  } catch (_) { /* empty part */ }
+  const body = blocks.join('') || '<w:p><w:r><w:t></w:t></w:r></w:p>';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:${rootTag} xmlns:w="${W}" xmlns:r="${R}">${body}</w:${rootTag}>`;
+}
+
+export function makeDocx({ title = 'Document', html = '', page = {}, headerHtml = '', footerHtml = '', images = [] } = {}) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(`<div>${html}</div>`, 'text/html');
  const root = doc.body.firstElementChild;
@@ -270,14 +300,17 @@ export function makeDocx({ title = 'Document', html = '', page = {}, images = []
   imageTypes.set(parsed.ext, parsed.type);
   imageXml.push(floatingImageXml(image, relId, 1000 + index));
  });
- const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}" xmlns:r="${R}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${blocks.join('')}${imageXml.join('')}${sectionXml(page)}</w:body></w:document>`;
+ const hasHeader = !!String(headerHtml || '').trim();
+ const hasFooter = !!String(footerHtml || '').trim();
+ const hfRefs = `${hasHeader ? '<w:headerReference w:type="default" r:id="rId900"/>' : ''}${hasFooter ? '<w:footerReference w:type="default" r:id="rId901"/>' : ''}`;
+ const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}" xmlns:r="${R}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${blocks.join('')}${imageXml.join('')}${sectionXml(page, hfRefs)}</w:body></w:document>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:rPr><w:b/><w:sz w:val="40"/><w:color w:val="2B579A"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:rPr><w:b/><w:sz w:val="32"/><w:color w:val="2B579A"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:rPr><w:b/><w:sz w:val="26"/><w:color w:val="2B579A"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:rPr><w:b/><w:sz w:val="24"/><w:color w:val="2B579A"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:rPr><w:i/><w:color w:val="595959"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Code"><w:name w:val="Code"/><w:basedOn w:val="Normal"/><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/><w:sz w:val="18"/></w:rPr></w:style></w:styles>`;
   const numbering = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:numbering xmlns:w="${W}"><w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr><w:rPr><w:rFonts w:ascii="Symbol"/></w:rPr></w:lvl></w:abstractNum><w:abstractNum w:abstractNumId="1"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num><w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num></w:numbering>`;
   const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${REL}"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`;
- const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${REL}"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>${imageRels.join('')}</Relationships>`;
+ const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${REL}"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>${hasHeader ? '<Relationship Id="rId900" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>' : ''}${hasFooter ? '<Relationship Id="rId901" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' : ''}${imageRels.join('')}</Relationships>`;
   const core = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/"><dc:title>${escXml(title)}</dc:title><dc:creator>Words</dc:creator><dcterms:created>${now}</dcterms:created><dcterms:modified>${now}</dcterms:modified></cp:coreProperties>`;
  const imageDefaultsXml = [...imageTypes].map(([ext, type]) => `<Default Extension="${ext}" ContentType="${type}"/>`).join('');
- const types = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${imageDefaultsXml}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`;
+ const types = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${imageDefaultsXml}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>${hasHeader ? '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' : ''}${hasFooter ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : ''}<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`;
   return new Blob([zipStore([
     { name: '[Content_Types].xml', data: types },
     { name: '_rels/.rels', data: rootRels },
@@ -285,6 +318,8 @@ export function makeDocx({ title = 'Document', html = '', page = {}, images = []
     { name: 'word/styles.xml', data: styles },
     { name: 'word/numbering.xml', data: numbering },
     { name: 'word/_rels/document.xml.rels', data: docRels },
+    ...(hasHeader ? [{ name: 'word/header1.xml', data: hfXml(headerHtml, 'hdr') }] : []),
+    ...(hasFooter ? [{ name: 'word/footer1.xml', data: hfXml(footerHtml, 'ftr') }] : []),
  ...media,
     { name: 'docProps/core.xml', data: core },
   ])], { type: DOCX_MIME });
@@ -524,6 +559,15 @@ function paragraphHtml(p, styles, rels, entries, counters, formats) {
     const ind = [...pPr.children].find(c => c.localName === 'ind');
     const left = ind ? Number(ind.getAttributeNS(W, 'left')) || 0 : 0;
     if (left) css.push(`margin-left:${Math.round(left / 15)}px`);
+    const spacing = [...pPr.children].find(c => c.localName === 'spacing');
+    if (spacing) {
+      const before = Number(spacing.getAttributeNS(W, 'before')) || 0;
+      const after = Number(spacing.getAttributeNS(W, 'after')) || 0;
+      const line = Number(spacing.getAttributeNS(W, 'line')) || 0;
+      if (before) css.push(`margin-top:${Math.round(before / 15)}px`);
+      if (after) css.push(`margin-bottom:${Math.round(after / 15)}px`);
+      if (line) css.push(`line-height:${Math.round(line / 240 * 100) / 100}`);
+    }
     if (hasNumPr(p)) {
       const numPr = [...pPr.children].find(c => c.localName === 'numPr');
       const ilvlNode = [...numPr.children].find(c => c.localName === 'ilvl');
@@ -580,6 +624,29 @@ function pageFromSect(sect) {
   };
 }
 
+function hfHtmlFromSect(entries, rels, sect, refName) {
+  if (!sect) return '';
+  const ref = [...sect.children].find(c => c.localName === refName);
+  if (!ref) return '';
+  const id = ref.getAttributeNS(R, 'id') || ref.getAttribute('r:id');
+  const target = rels.get(id) || '';
+  if (!target) return '';
+  const path = target.startsWith('word/') ? target : `word/${target.replace(/^\.\.\//, '')}`;
+  const raw = decodeEntry(entries, path);
+  if (!raw) return '';
+  try {
+    const doc = xmlDoc(raw);
+    const styles = styleNames(entries);
+    const formats = numberingFormats(entries);
+    const out = [];
+    for (const node of [...doc.documentElement.children]) {
+      if (node.localName === 'p') out.push(paragraphHtml(node, styles, rels, entries, new Map(), formats));
+      else if (node.localName === 'tbl') out.push(tableHtml(node, styles, rels, entries, formats));
+    }
+    return out.join('');
+  } catch (_) { return ''; }
+}
+
 export async function readDocx(blob) {
   const entries = await unzip(blob);
   const raw = decodeEntry(entries, 'word/document.xml');
@@ -597,7 +664,12 @@ export async function readDocx(blob) {
     else if (node.localName === 'tbl') html.push(tableHtml(node, styles, rels, entries, formats));
   }
   const sect = [...body.children].find(c => c.localName === 'sectPr');
-  return { html: html.join(''), page: pageFromSect(sect) };
+  return {
+    html: html.join(''),
+    page: pageFromSect(sect),
+    headerHtml: hfHtmlFromSect(entries, rels, sect, 'headerReference'),
+    footerHtml: hfHtmlFromSect(entries, rels, sect, 'footerReference'),
+  };
 }
 
 export { DOCX_MIME };

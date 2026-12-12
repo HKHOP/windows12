@@ -1444,6 +1444,27 @@ const storageLossOk = await (async () => {
 })();
 check('a cleared OPFS store is detected instead of resurrected', storageLossOk);
 
+console.log('[words 2.1]');
+const wordsSrc = readApp('words', 'main.js');
+const wordsDocxSrc = readApp('words', 'docx.js');
+check('Words ribbon groups no longer stretch icons apart with space-between', !wordsSrc.includes('justify-content:space-between')
+    && wordsSrc.includes('.words-group-row { display:flex; align-items:center; gap:1px; flex:1; }')
+    && wordsSrc.includes('.words-tool svg { width:19px')
+    && wordsSrc.includes('words-tool-lg'));
+check('Words 2.1 ships the new formatting actions', ['subscript', 'superscript', 'growfont', 'shrinkfont', 'changecase', 'textbox', 'header', 'footer', 'pagenum', 'numpages']
+    .every(action => wordsSrc.includes(`data-action='${action}'`) || wordsSrc.includes(`case '${action}':`) || wordsSrc.includes(`'${action}':`)));
+check('Words headers/footers persist and print', wordsSrc.includes('function collectHf')
+    && wordsSrc.includes('hf: collectHf(win)')
+    && wordsSrc.includes('hfHtml(win, \'header\')')
+    && wordsSrc.includes('words-hf-header')
+    && wordsDocxSrc.includes('headerReference') && wordsDocxSrc.includes('footerReference'));
+check('Words tables merge, split and shade cells from the menu', wordsSrc.includes("'mergeRight'")
+    && wordsSrc.includes("'splitCell'") && wordsSrc.includes('function shadeCell')
+    && wordsSrc.includes('Merge with cell to the right'));
+check('Words applies columns and paragraph spacing as document settings', wordsSrc.includes('data-columns')
+    && wordsSrc.includes('data-paraspacing') && wordsSrc.includes('function applyBlockStyle')
+    && wordsSrc.includes('editor.dataset.columns'));
+
 console.log('\n----------------------------------------');
 console.log(`passed ${passed}, failed ${failures.length}`);
 if (failures.length > 0) {
