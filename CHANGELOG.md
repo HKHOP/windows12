@@ -4,6 +4,22 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.25.3] - 2026-12-12
+
+### Added
+- **Sledge Point gains layouts, themes, slide sizes and speaker notes.** The Home tab has Blank / Title / Title + Content / Two Content layouts (applied to an empty slide in place, or inserted as a new slide), the Design tab recolours every slide with a theme preset (Office, Midnight, Sunset, Forest), sets the slide size (16:9, 4:3, 16:10) and picks the slide background, and each slide has a speaker-notes pane under the canvas that saves with the presentation. Slides can be hidden from the thumbnail menu (or the Home tab) and are skipped by the slideshow and exports. *(Sledge Point 1.1.0.)*
+- **Sledge Point formats text and shapes, and draws more of them.** Selected text boxes and shapes get bold/italic/underline, font family and size, text colour and alignment from the Home tab; shapes get fill/line colour and line width, and double-clicking a shape edits the label inside it. Five shapes joined the gallery (rounded rectangle, diamond, right arrow, star, pentagon). The slideshow also gained loop mode and per-slide transition durations.
+- **Sledge Point has undo/redo and keyboard shortcuts.** Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y walk the history, Ctrl+S saves in place, Ctrl+D duplicates the selection, Delete removes it, arrow keys nudge it (Shift for bigger steps), and Esc ends editing or deselects. Right-clicking an element or a thumbnail offers the matching commands.
+
+### Fixed
+- **Sledge Point can open its own files again.** Double-clicking a `.sledge` file launched the app but showed a blank deck — the association handler was missing, and the file content handed over for blob files is a throwaway object URL rather than the presentation JSON. Sledge Point now reads the file itself, like File > Open (which is now a proper file picker instead of a typed path).
+- **Saving a presentation actually saves it.** Ctrl+S always prompted, and saving over an existing file silently failed because `createFile` refuses existing names. Saves now update the file in place, remember the path, show a dirty marker in the title bar, and closing (or New/Open) with unsaved changes asks first.
+- **The editor canvas, thumbnails, presenter and exports now share one coordinate space.** The canvas box was a fixed CSS size while slides were laid out at 1280×720 document units, so elements dragged past ~960px spilled off the slide and the slideshow/export rendered at the wrong size. The canvas now scales the document to fit (zoom buttons still zoom), and everything downstream uses the document size.
+- **The eraser erases, the Slide transition transitions, and pictures insert.** The Eraser tool previously did nothing; it now deletes drawn strokes near the pointer. The `slide` transition was a no-op and now animates; inserted pictures were read as text (garbage or nothing) and now load as real images through the file picker. Deleting a slide before the active one no longer shifts the selection, and the presenter no longer throws when fullscreen is unavailable.
+
+### Changed
+- **Sledge Point has a new icon**, matching Words': a gradient app tile with a white slide card (chart bars and stand) instead of the old flat orange square. Its Store listing also stops promising a PDF export the app never had.
+
 ## [15.25.2] - 2026-12-12
 
 ### Fixed
