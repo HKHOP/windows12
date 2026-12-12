@@ -1,0 +1,10 @@
+{
+  "name": "windows-12",
+  "version": "15.24.0",
+  "private": true,
+  "description": "Windows 12 — a web-based OS simulation. No runtime dependencies; this file only wires up npm scripts.",
+  "scripts": {
+    "lint": "node scripts/lint-eol.js",
+    "lint:fix": "node scripts/lint-eol.js --fix"
+  }
+}

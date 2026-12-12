@@ -1,0 +1,6 @@
+# Editors: keep line endings LF (enforced by `npm run lint`).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf

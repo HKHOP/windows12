@@ -1,0 +1,27 @@
+# One line ending everywhere: LF in the repo and in every checkout.
+# (npm run lint enforces it; .editorconfig tells editors the same.)
+* text=auto eol=lf
+
+# Binaries: never touch their bytes.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.bmp binary
+*.avif binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+*.flac binary
+*.mp4 binary
+*.webm binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.pdf binary
+*.w12pkg binary
+*.pkg binary

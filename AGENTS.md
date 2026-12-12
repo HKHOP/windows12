@@ -32,6 +32,7 @@ the operating system itself. Run them from the repository root:
 | `node scripts/build-core.js` | writes `w12-core.pkg` — the OS core bundle the browser downloads — and the `core-manifest.json` a Live session boots from |
 | `node scripts/build-packages.js` | writes `packages/<id>.w12pkg` — the store apps' archives |
 | `node scripts/update-version.js` | syncs the `?v=` cache-busters in `index.html` with `CHANGELOG.md` |
+| `npm run lint` (`node scripts/lint-eol.js`) | fails if any text file uses CRLF/CR: LF is the one allowed line ending (`.gitattributes`/`.editorconfig` agree); `npm run lint:fix` converts offenders |
 | `node scripts/test/sdk.smoke.mjs` | the SDK suite (no browser needed) — **run this** |
 | `node scripts/test/boot.smoke.mjs` | a real browser: install → restart → boot → launch an app → boot again offline — **not run automatically** |
 | `node scripts/test/update.smoke.mjs` | a real browser: a refresh installs a new core silently, with no dialogs — **not run automatically** |
@@ -350,7 +351,7 @@ Rules:
 1. Any change under `js/apps/<id>/` has a semver bump in that app's `manifest.json`.
 2. `node scripts/build-registry.js` **and** `node scripts/build-core.js` were run (the core bundle is what the browser actually runs); changed store apps had `node scripts/build-packages.js` run (only those packages committed).
 3. No dead code, unused imports, `console.log`/`debugger` or temporary files remain.
-4. `node scripts/test/sdk.smoke.mjs` passes, and `node --check` is clean on modified JS. The browser smoke tests are **not** run (the user tests by hand).
+4. `node scripts/test/sdk.smoke.mjs` passes, `node --check` is clean on modified JS, and `npm run lint` passes (LF endings everywhere). The browser smoke tests are **not** run (the user tests by hand).
 5. UI/overlay changes are **handed over** for a manual check at desktop size **and** a narrow/mobile viewport, not tested with a headless browser.
 
 **Releasing:**
