@@ -4,6 +4,11 @@ All notable changes to Windows 12 will be documented in this file.
 
 Each version may only use the following sections: **Added**, **Removed**, **Changed**, **Fixed**. Never modify older entries.
 
+## [15.24.0] - 2026-12-12
+
+### Added
+- **`npm run lint` enforces one line ending.** LF is now the only allowed ending for text files: the new checker (`scripts/lint-eol.js`, no dependencies) fails on any CRLF or bare CR among tracked files — binaries are skipped — and `npm run lint:fix` converts offenders back to LF. A `.gitattributes` (`eol=lf`, binaries marked) and an `.editorconfig` keep git and editors from writing CRLF in the first place, so the tree can no longer end up with a mix.
+
 ## [15.23.0] - 2026-11-29
 
 ### Added
